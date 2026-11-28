@@ -1,0 +1,194 @@
+---
+title: "Road Traffic Anomalies: How It Works"
+description: "The anomaly-detection project explained for everyone: how Isolation Forest, One-Class SVM and the autoencoder each hunt for incidents, and why the deep model won."
+---
+
+[← Back to the project](road-traffic-anomalies.qmd)
+
+## What anomaly detection means here
+
+The data comes from radar sensors installed along a freeway in Nashville,
+Tennessee. Every few minutes, each sensor records, for each of the four
+lanes, the average speed, the vehicle volume and the occupancy rate, and
+each observation carries the position on the freeway and the time. The
+job is to catch the moments when traffic stops behaving normally: a
+sudden speed drop, an abnormal congestion, an accident.
+
+The interesting twist is that the models are trained as if they had no
+labels. This is **unsupervised anomaly detection**: instead of learning
+"what an accident looks like" from labeled examples, each model first
+learns a portrait of *normal* traffic, then scores how violently each new
+observation deviates from that portrait. Why bother, when accident labels
+exist in this dataset? Because the truly valuable anomalies are the ones
+nobody has seen yet: the portrait-of-normal approach catches "this
+pattern has never looked like this before", not just "this looks like
+past accidents". The labels are kept aside, used only at evaluation time
+to check whether the alerts coincide with real incidents.
+
+## Three ways to be different
+
+All three methods output an anomaly score, a number that grows with
+abnormality. They differ in how they build their notion of normal, and
+that difference decided the whole comparison.
+
+**Isolation Forest: different points are easy to cut off.** The method
+builds many random trees, each one repeatedly cutting the data at a
+random feature and a random threshold, like slicing a crowd of people by
+height, then salary, then age, at random. A typical traffic observation
+lives in a dense crowd, so it takes many cuts to be alone in a slice. An
+anomaly, far from everyone, is alone after very few cuts, so its tree
+path is short. The score turns that intuition into a formula, comparing
+the average path length $E[h(x)]$ to its expectation $c(n)$ for a sample
+of size $n$:
+
+$$s(x, n) \;=\; 2^{-E[h(x)]\,/\,c(n)}, \qquad c(n) = 2H(n-1) + \frac{2(n-1)}{n}$$
+
+where $H(i)$ is the harmonic number, close to $\ln i$. The score behaves
+nicely: a very typical point (long path) lands near 0.5, a very isolated
+one near 1. With $n = 256$ training points, for instance, an observation
+isolated after about 8 cuts scores around 0.68, while one needing only
+about 4 cuts scores around 0.82: the score rises steeply as the path
+shrinks. The implementation used 200 trees, `max_samples = 16384`, and
+the standard `contamination` knob set to 0.1, a choice explained in the
+results section below.
+
+**One-Class SVM: draw a fence around normal in an enlarged space.** This
+method solves the opposite problem: it fits one smooth boundary that
+encloses as much of the normal data as possible, so that anything outside
+the fence is anomalous. The clever part is the **kernel trick**: the
+data, which is not separable by any nice surface in its original space,
+is implicitly mapped into a much larger feature space where a simple
+hyperplane can work. In the report's notation, the Gaussian (RBF) kernel
+reads
+
+$$k(x, y) \;=\; \exp\left(-\frac{\lVert x - y \rVert^2}{2\sigma^2}\right)$$
+
+and, after solving the dual optimization problem, the decision function
+is
+
+$$f(x) \;=\; \operatorname{sign}\left(\sum_{i=1}^{n} \alpha_i\, k(x_i, x) - \rho\right)$$
+
+with the threshold $\rho$ computed from any support vector $x_s$ such
+that $0 < \alpha_s < \frac{1}{\nu n}$. An observation is flagged when
+$f(x) < 0$, meaning it falls outside the fence. The parameter $\nu$ has a
+guarantee attached (the $\nu$-property): at most a fraction $\nu$ of the
+training points lie outside the fence, and at least a fraction $\nu$ of
+them are the vectors that hold the fence up. On this dataset the reality
+was harsher: the full kernel version was too slow at this scale, so the
+implementation used a linear kernel with $\nu = 0.01$, and the report
+documents the consequence in the results section.
+
+**Autoencoder: normal traffic reconstructs well, anomalies do not.** An
+autoencoder is a small neural network trained to do one thing: take its
+input, squeeze it through a narrow bottleneck, and rebuild the input from
+that compressed version. With the encoder $e_{\theta}$, the bottleneck
+code $z$ and the decoder $d_{\phi}$:
+
+$$z = e_{\theta}(x), \qquad \hat{x} = d_{\phi}(z), \qquad \min_{\theta, \phi}\; \sum_i \lVert x_i - \hat{x}_i \rVert^2$$
+
+Trained on mostly normal data, it becomes an expert at reconstructing
+normal patterns. At test time the anomaly score is simply
+$s(x) = \lVert x - \hat{x} \rVert^2$, the reconstruction error: the
+network rebuilds what it has seen well, and anomalies, which it has not,
+come back badly rebuilt. The intuition matches the final outcome:
+congestion dynamics are non-linear temporal patterns, exactly the kind of
+structure a bottleneck can memorize but that random cuts (Isolation
+Forest) or a kernel fence (One-Class SVM) struggle to capture. The
+project's architecture was `[64, 32, 32, 64]` (the input is squeezed to
+32 numbers at the narrowest point), trained 20 epochs at batch size 256.
+
+## The pipeline in practice
+
+The real preprocessing from the project notebook, which turns raw sensor
+rows into model-ready features:
+
+```python
+data["hour"] = data.index.hour
+data["dayofweek"] = data.index.dayofweek
+data["is_weekend"] = (data["dayofweek"] >= 5).astype(int)
+data["is_rush_hour"] = (
+    data["hour"].isin([11, 12, 13, 14])
+).astype(int)
+
+data["speed_diff_12"] = (
+    data["lane1_speed"] - data["lane2_speed"]
+)
+# ... speed_diff_23, speed_diff_34, occ_ratio_12/23/34 ...
+
+for i in range(4):
+    data[f"congestion_{i+1}"] = (data[f"lane{i+1}_speed"] < 40) & (data[f"lane{i+1}_occ"] > 20).astype(int)
+```
+
+Each family answers a question a traffic engineer would ask. The temporal
+features (hour, day of week, weekend, rush hour) give the model the
+context: 30 km/h at 8 a.m. in the city is ordinary, the same speed at
+3 a.m. is suspicious. The inter-lane contrasts (`speed_diff_12` and
+friends) are the sharpest incident signal available: in normal traffic,
+adjacent lanes move at similar speeds, and a crash in one lane makes that
+lane crawl while the next stays fluid, so a large gap is worth flagging.
+The occupancy ratios and the congestion flags (speed below 40 with
+occupancy above 20) encode the classic traffic-engineering signature of a
+jam. Features were then standardized (`StandardScaler`, fitted on train
+only) so that features measured in km/h and features measured in ratios
+become comparable for the distance-based and neural models.
+
+One more decision matters as much as the models: the split. The
+`train_test_split(..., test_size=0.2, shuffle=False)` keeps data in
+chronological order, training on the past and evaluating on the future.
+A shuffled split would let the models peek at the future through nearly
+identical adjacent rows, inflating the scores; the temporal split answers
+the real operational question, "how will this detector behave tomorrow?".
+
+The evaluation itself is event-based rather than row-based. The
+notebook's function detects the *onset* of each alarm or accident:
+
+```python
+def get_event_start_times(series):
+    """
+    retourne la liste des temps de début d'événement
+    """
+    series = series.astype(int)
+
+    starts = (
+        (series == 1) &
+        (series.shift(1, fill_value=0) == 0)
+    )
+
+    return series.index[starts]
+```
+
+A sequence of flags 0, 0, 1, 1, 1, 0 is one event starting at the third
+step, not three events; the `shift(1)` comparison keeps only the
+transitions from 0 to 1. Each predicted event is then matched against
+each true incident inside a $\pm 15$-minute window. A worked timeline
+makes it concrete: if an accident is officially recorded at 08:12 and a
+model raises alarms at 08:14, 08:15 and 08:16, that burst collapses into
+one event at 08:14, which falls inside the window, so the incident counts
+as detected with a reporting delay of +2 minutes. A model that fires at
+08:10 gets a delay of -2 minutes, and for road operations alerting two
+minutes early is worth as much as alerting on time, which is why the
+project reports mean delays that are slightly negative.
+
+## What the numbers said
+
+The contamination was fixed at 0.1, a deliberate choice: in road safety
+missing a real accident costs far more than a handful of false alarms, so
+the tolerance for outliers is set high on purpose. With that setting, the
+autoencoder detected **77%** of the accidents (23% missed) with a mean
+detection **7.97 minutes before** the official report; Isolation Forest
+detected only **32%** of incidents (mean delay -7.54 minutes); and the
+One-Class SVM failed to identify any anomaly at all.
+
+The report is candid about why each model landed where it did. The SVM's
+failure is mainly a scale problem: the kernel version was too slow for
+the volume of data, the forced simplifications (linear kernel,
+$\nu = 0.01$) left the separating hyperplane unable to capture the
+complexity of traffic dynamics, and the fence ended up inoperative. The
+autoencoder's success matches the theory: the patterns that make an
+incident are non-linear spatio-temporal relations between lanes, exactly
+what a bottleneck learns to encode. The project closes honestly on its
+limits: hyperparameters were chosen heuristically rather than by grid
+search, and compute was modest, so deeper architectures and GPU training
+are the documented next step.
+
+[← Back to the project](road-traffic-anomalies.qmd)

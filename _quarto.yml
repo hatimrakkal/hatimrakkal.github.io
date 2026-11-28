@@ -1,0 +1,49 @@
+project:
+  type: website
+
+# ---------------------------------------------------------------------------
+# TODO-DEPLOY: once your site is online, uncomment and set the real URL so
+# canonical / Open Graph links work.
+#   - user site  (repo <username>.github.io)        -> https://<username>.github.io/
+#   - project site (repo <username>/<project>)      -> https://<username>.github.io/<project>/
+# ---------------------------------------------------------------------------
+# site-url: https://hatimrakkal.github.io/
+
+lang: en
+
+website:
+  title: "Hatim Rakkal"
+  description: "Hatim Rakkal's portfolio: Data Science student at INSEA. Machine Learning, AI Engineering & NLP."
+  navbar:
+    background: light
+    pinned: true
+    left:
+      - href: index.qmd
+        text: Home
+      - href: projects.qmd
+        text: Projects
+      - href: about.qmd
+        text: Experience & Education
+    right:
+      - icon: github
+        href: https://github.com/hatimrakkal
+        aria-label: GitHub profile
+      - icon: linkedin
+        href: https://www.linkedin.com/in/hatim-rakkal
+        aria-label: LinkedIn profile
+  search: false
+  page-footer:
+    left: "© 2026 Hatim Rakkal"
+    right:
+      - text: "Built with Quarto"
+        href: https://quarto.org/
+
+format:
+  html:
+    theme:
+      light: united
+    include-in-header: dark-mode-sync.html
+    css:
+      - united.css           # Bootswatch "United" theme (full Bootstrap build)
+      - styles.css           # small custom layer, strictly united-style
+    toc: false

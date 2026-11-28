@@ -1,0 +1,27 @@
+<!-- Quarto's dark-mode toggle switches stylesheets via rel attributes, but the
+     Bootswatch CSS (united.css) needs data-bs-theme on <html> to switch palettes.
+     This tiny script keeps the attribute in sync with the active stylesheet. -->
+<script>
+  (function () {
+    const root = document.documentElement;
+    const sync = () => {
+      let dark = false;
+      document.querySelectorAll("link#quarto-bootstrap").forEach((s) => {
+        if (s.classList.contains("quarto-color-alternate") && s.rel !== "disabled-stylesheet") {
+          dark = true;
+        }
+      });
+      root.setAttribute("data-bs-theme", dark ? "dark" : "light");
+    };
+    new MutationObserver(sync).observe(root, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["rel"],
+    });
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", sync);
+    } else {
+      sync();
+    }
+  })();
+</script>

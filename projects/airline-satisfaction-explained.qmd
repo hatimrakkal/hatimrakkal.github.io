@@ -1,0 +1,168 @@
+---
+title: "Airline Passenger Satisfaction: How It Works"
+description: "The airline satisfaction API explained for everyone: what logistic regression computes, how the model decides, and how the service is wired."
+---
+
+[← Back to the project](airline-satisfaction.qmd)
+
+## What this project actually is
+
+The whole project produces two things that live on disk: a **trained
+model**, saved as a single file, and a **small web program** that loads
+that file and answers questions over the network. A client (a mobile app,
+another script, a browser page) sends the description of one passenger as
+JSON, a plain-text format that looks like
+`{"Class": "Business", "Age": 34, ...}`, and the program answers with one
+label: satisfied or neutral or dissatisfied.
+
+That kind of program is called an **API**: it is a service that other
+software can call, the way a restaurant counter takes orders. The address
+the client calls is an **endpoint**; here there is exactly one,
+`POST /prediction`, so there is one door into the system and everything
+else is plumbing: checking the order, computing the answer, returning it.
+
+Every design decision in the repository serves that one movement: move a
+probability learned in a training notebook to a live endpoint, without
+ever letting a malformed request touch the model.
+
+## The model: logistic regression
+
+The model used for training is **logistic regression**, one of the oldest
+and most interpretable classifiers in statistics. It works in two steps.
+First it computes a linear score: every feature (age, flight distance,
+wifi rating, and so on) gets a weight, and the score is the weighted sum
+$w^{\top}x + b$. A high score means the passenger looks satisfied; a low
+score means they do not. Second, the score is squashed into a probability
+by the logistic function:
+
+$$\hat{p} \;=\; \sigma(w^{\top}x + b), \qquad \sigma(z) = \frac{1}{1+e^{-z}} \in (0,1)$$
+
+The sigmoid $\sigma$ maps any number into the interval $(0, 1)$, so
+$\hat{p}$ can honestly be read as "the model believes there is a 73%
+chance this passenger is satisfied". Training chooses the weights by
+minimizing the binary cross-entropy, a loss that heavily punishes
+confident wrong answers:
+
+$$\mathcal{L} \;=\; -\frac{1}{n}\sum_{i=1}^{n} \left[y_i \ln \hat{p}_i + (1-y_i)\ln(1-\hat{p}_i)\right]$$
+
+In words: if the truth is $y_i = 1$ (satisfied) and the model answers
+$\hat{p}_i$ close to 0, the term $-\ln \hat{p}_i$ explodes, so the weights
+move hard in the right direction. The final **decision rule** is a
+threshold on the probability: the passenger is declared satisfied exactly
+when $\hat{p} \geq 0.5$. The threshold itself is a business choice: moving
+it to 0.7 would make the model declare fewer people satisfied but be more
+sure about each one, trading recall for precision.
+
+## Judging a classifier: the four counts
+
+Every classification metric comes from four numbers. Imagine 200
+passengers in a test set: **TP** (true positives) are the 90 satisfied
+passengers the model correctly flags, **FP** (false positives) are the 10
+dissatisfied ones it wrongly flags as satisfied, **FN** (false negatives)
+are the 20 satisfied ones it misses, and **TN** (true negatives) are the
+80 dissatisfied ones it correctly leaves alone. From those:
+
+$$
+\begin{aligned}
+\mathrm{accuracy} &= \frac{TP + TN}{n} = \frac{170}{200} = 0.85, & \mathrm{precision} &= \frac{TP}{TP + FP} = \frac{90}{100} = 0.90 \\[6pt]
+\mathrm{recall} &= \frac{TP}{TP + FN} = \frac{90}{110} \approx 0.82, & F_1 &= \frac{2\,\mathrm{precision}\cdot\mathrm{recall}}{\mathrm{precision}+\mathrm{recall}} \approx 0.86
+\end{aligned}
+$$
+
+Accuracy answers "how often is the model right overall", precision answers
+"when the model says satisfied, how often is it right", and recall answers
+"of all the truly satisfied passengers, how many did we catch". With
+unbalanced classes accuracy flatters a model that always predicts the
+majority class; precision and recall do not, which is why both are looked
+at in this project.
+
+## The contract: Pydantic at the door
+
+Before any computation, the request body must pass a schema. The real
+schema lives in `app/schema.py`: it types every field, accepts the raw
+Kaggle column names through aliases, and bounds every rating between 1
+and 5:
+
+```python
+class Observation(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: int
+    Gender: str
+    Customer_Type: str = Field(alias="Customer Type")
+    Age: int
+    Type_of_Travel: str = Field(alias="Type of Travel")
+    Class: str
+    Flight_Distance: int = Field(alias="Flight Distance")
+
+    # For the rating columns, we combine the alias with the Annotated validation
+    Inflight_wifi_service: Annotated[int, Field(ge=1, le=5, alias="Inflight wifi service")]
+    # ... every other rating is 1-to-5 bounded the same way
+
+class Prediction(BaseModel):
+    prediction: Literal["satisfied", "neutral or dissatisfied"]
+```
+
+Three things happen here, and each one removes a classic production bug.
+The `alias` means the client can send `"Customer Type"` exactly as the
+dataset spells it, while the code keeps the clean Python name
+`Customer_Type`. The `Annotated[int, Field(ge=1, le=5, ...)]` pattern
+means a wifi rating of 7 or 0 is not merely strange, it is *rejected*:
+Pydantic answers HTTP 422 with a precise error message before the model
+is ever called. Finally `Prediction` uses `Literal`, a type that allows
+only those two exact strings, so the API can never answer with a typo
+like `"satisfied "` or `"SATISFIED"`.
+
+## The server: the real `app/main.py`
+
+The serving file of the repository, in full:
+
+```python
+import joblib
+import pandas as pd
+from fastapi import FastAPI
+from app.schema import Observation, Prediction
+
+app = FastAPI()
+
+model_path = "models/airline_pipeline.joblib"
+pipeline = joblib.load(model_path)
+
+@app.post("/prediction", response_model=Prediction)
+async def predict(data: Observation):
+
+    X = pd.DataFrame([data.model_dump(by_alias=True)])
+
+    prediction_num = pipeline.predict(X)[0]
+
+    prediction_text = "satisfied" if prediction_num == 1 else "neutral or dissatisfied"
+
+    return {"prediction": prediction_text}
+```
+
+Reading it in order: the file the API loads is a **pipeline**, a
+scikit-learn object that packages the preprocessing steps and the trained
+classifier into one artifact, serialized to disk with **joblib** (a
+library that saves Python objects as bytes and reloads them later).
+Loading happens once at startup, not once per request. The decorator
+`@app.post("/prediction", response_model=Prediction)` registers the
+function as the endpoint and tells FastAPI to validate in both
+directions: the input against `Observation`, the output against
+`Prediction`. Inside the function, `data.model_dump(by_alias=True)`
+turns the validated object back into a dictionary with the original
+column names, the one-row dictionary becomes a one-row DataFrame,
+`pipeline.predict` returns 0 or 1, and the mapping turns it into the
+final text.
+
+So one request travels this path: the client sends JSON; Pydantic
+validates types, aliases and bounds (a violation dies here with a 422 and
+the model never runs); the row is built; the pipeline preprocesses and
+predicts; the label is mapped to text; FastAPI serializes the
+`{"prediction": ...}` dictionary; the client gets an answer. Everything
+else in the repository just packages this: **Docker** freezes the whole
+environment into an image so the service runs identically anywhere,
+**uv** installs the dependencies fast and reproducibly, and the **Swagger
+UI** at `/docs` is a web page generated from the schema where anyone can
+try the endpoint from a browser without writing a client.
+
+[← Back to the project](airline-satisfaction.qmd)

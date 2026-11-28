@@ -1,0 +1,65 @@
+---
+title: "Sunspot Analysis and Forecasting (Time Series)"
+description: "Two-person statistical project: 325 years of annual sunspot data, modeled with the full Box-Jenkins methodology."
+---
+
+[← All projects](../projects.qmd)
+
+```{=html}
+<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mt-3">
+  <div class="stack-badges d-flex flex-wrap gap-1">
+    <span class="badge text-bg-light">Python</span>
+    <span class="badge text-bg-light">Pandas</span>
+    <span class="badge text-bg-light">NumPy</span>
+    <span class="badge text-bg-light">Statsmodels</span>
+    <span class="badge text-bg-light">SciPy</span>
+    <span class="badge text-bg-light">Matplotlib</span>
+    <span class="badge text-bg-light">Seaborn</span>
+  </div>
+  <span class="badge text-bg-primary">May 2025</span>
+</div>
+```
+
+<p class="mt-3 d-flex gap-2">
+  <a class="btn btn-primary btn-sm" href="https://github.com/hatimrakkal/Sunspot-temporal-series-prediction" target="_blank" rel="noopener"><i class="bi bi-github me-1"></i>View on GitHub</a>
+  <a class="btn btn-outline-dark btn-sm" href="../assets/rapport_projet_sunspots.pdf" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1"></i>Read the report (PDF)</a>
+</p>
+
+## The project
+
+A two-person project dedicated to the statistical study and predictive
+modeling of a historical time series of 325 annual observations of sunspot
+counts. Solar activity is strongly cyclic, which makes it a classic but
+non-trivial time-series modeling exercise: the variance is not constant,
+the series is not stationary, and outlier activity peaks have to be handled
+carefully.
+
+## Methodology (Box-Jenkins)
+
+We applied the Box-Jenkins protocol rigorously. After descriptive analysis
+and outlier detection, a square-root transformation stabilized the variance,
+a choice validated statistically by a Bartlett test. Stationarity in mean
+was checked with the augmented Dickey-Fuller test, leading to an integrated
+process of order 1, written I(1), handled by first differencing.
+
+Model identification relied on the autocorrelation functions (ACF/PACF), and
+competing ARIMA specifications were compared by minimizing the AIC and BIC
+information criteria, with a $\Delta$BIC-based comparison following Kass & Raftery.
+Finally, residuals were checked with the Ljung-Box test to confirm white-noise
+behavior and the independence of the selected model.
+
+## Results
+
+The selected model is **ARIMA(2,1,3)**, chosen over ARIMA(2,1,2) by the
+information criteria (AIC 1086.70, BIC 1109.10 on the 310-point training
+sample), with all coefficients significant and residuals passing the
+Ljung-Box test. On the test sample it reached a **MAPE of 11.7%**, which
+guarantees a strong reliability of the predictions. The five-year forecast
+declines smoothly along the descending phase of the solar cycle: 133.6
+(2025), 87.3 (2026), 45.0 (2027), 20.1 (2028) and 11.0 (2029).
+
+```{=html}
+<div class="text-center mt-5 mb-4">
+  <a class="btn btn-primary" href="sunspots-time-series-explained.qmd"><i class="bi bi-lightbulb me-1"></i>Explain More</a>
+</div>
+```

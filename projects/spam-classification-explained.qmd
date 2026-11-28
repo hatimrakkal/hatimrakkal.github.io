@@ -1,0 +1,259 @@
+---
+title: "Spam / Non-Spam Classification: How It Works"
+description: "The spam project explained for everyone: naive Bayes by hand with a worked example, word2vec means, BERT pooling, and the drift check in between."
+---
+
+[← Back to the project](spam-classification.qmd)
+
+## What a spam filter is, and what the project tests
+
+A spam filter is a **binary classifier**: a program that reads one message
+and outputs one of two labels, spam or non-spam. The classifier part is
+old news, and that is exactly the point: the project keeps the classifiers
+simple and varies the *representation*, the way the text of an SMS is
+turned into numbers a machine can learn from. Three generations are
+compared on the same data: word counts (the 1990s classic), word2vec
+averages (2013), and BERT embeddings (2018). If the representation really
+is the lever, the same simple classifiers should get better and better as
+the representation improves. They do.
+
+## Turning words into numbers
+
+The first representation is the **bag of words**. The real code from the
+notebook:
+
+```python
+from sklearn.feature_extraction.text import CountVectorizer
+
+vectorizer = CountVectorizer()
+transformed_X_train = vectorizer.fit_transform(X_train)
+vectorizer.get_feature_names_out() # Pour extraire le vocabulaire trouvé
+```
+
+The vectorizer scans the whole training set, builds the vocabulary of all
+words seen, and then represents each SMS as one number per word of that
+vocabulary: how many times the word appears. A worked example makes it
+concrete. Suppose the whole vocabulary had only four words, free, prize,
+meeting, project, and the training set had two messages, the spam "free
+free prize" and the non-spam "meeting project". The count matrix would be:
+
+| Message | free | prize | meeting | project |
+|---|---|---|---|---|
+| "free free prize" (spam) | 2 | 1 | 0 | 0 |
+| "meeting project" (non-spam) | 0 | 0 | 1 | 1 |
+
+**Multinomial naive Bayes** reads that table. It models, for each class
+$k$, the probability of each word's count, so that a message with counts
+$\mathbf{x} = (x_1, \dots, x_b)$ over a vocabulary of $b$ words gets a
+class-conditional likelihood that factorizes word by word:
+
+$$P(y = k \mid \mathbf{x}) \;\propto\; P(y = k) \prod_{j=1}^{b} \theta_{j,k}^{x_j}$$
+
+The word "naive" means one assumption: the counts of different words are
+treated as independent given the class. That is false in linguistics
+("free" and "prize" travel together) but surprisingly harmless in
+practice, and it makes the model computable in one pass. Each
+$\theta_{j,k}$ is estimated from the training table with **Laplace
+smoothing**, where $N_{j,k}$ counts the occurrences of word $j$ in class
+$k$, $N_k$ is the total word count of class $k$, and $b$ is the
+vocabulary size:
+
+$$\hat{\theta}_{j,k} \;=\; \frac{N_{j,k} + 1}{N_k + b}$$
+
+The $+1$ in the numerator is the smoothing: it guarantees no word has a
+probability of exactly zero, because a single unseen word would multiply
+the whole product down to zero and erase every other piece of evidence.
+In the toy example, $N_{\text{spam}} = 3$ and $b = 4$, so
+$\hat{\theta}_{\text{free},\text{spam}} = \frac{3}{7} \approx 0.43$
+while for the non-spam class
+$\hat{\theta}_{\text{free},\text{ham}} = \frac{1}{6} \approx 0.17$:
+the word "free" is three times more likely in spam than in ham, and that
+ratio is what the classifier feeds on.
+
+The decision compares the two classes in the **log domain**: multiplying
+thousands of small probabilities underflows to zero in floating point, so
+one takes logarithms and adds instead:
+
+$$\hat{y} \;=\; \mathbf{1}\!\left[\ln \hat{P}(\mathrm{spam}) + \sum_{j} x_j \ln \hat{\theta}_{j,\mathrm{spam}} \;>\; \ln \hat{P}(\mathrm{ham}) + \sum_{j} x_j \ln \hat{\theta}_{j,\mathrm{ham}}\right]$$
+
+Continue the toy example with the message "free prize":
+the spam side scores $\ln 0.5 + \ln \frac{3}{7} + \ln \frac{2}{7} \approx -2.79$
+and the ham side $\ln 0.5 + \ln \frac{1}{6} + \ln \frac{1}{6} \approx -4.28$.
+The spam score is higher, so the message is classified as spam. On the
+real dataset, scikit-learn's `MultinomialNB` reaches **98.1% accuracy and
+89.0% recall** on the test set.
+
+## From scratch, same answer
+
+Question 3 of the project asks to re-implement this classifier with NumPy
+alone, no scikit-learn. The real code, verbatim:
+
+```python
+a,b = transformed_X_train.shape
+
+p_spam = np.mean(Y_train == 1)
+p_nonspam = np.mean(Y_train == 0)
+
+# Word counts par classe
+word_counts_spam = transformed_X_train[Y_train == 1].sum(axis=0).A1
+word_counts_nonspam = transformed_X_train[Y_train == 0].sum(axis=0).A1
+
+# Totaux
+total_spam = word_counts_spam.sum()
+total_nonspam = word_counts_nonspam.sum()
+
+p_word_spam = (word_counts_spam + 1) / (total_spam + b)
+p_word_nonspam = (word_counts_nonspam + 1) / (total_nonspam + b)
+
+# Prédictions
+estimated_Y = np.zeros(X_test.shape[0], dtype='i8')
+for step, x in enumerate(transformed_X_test) :
+    x = x.toarray()[0]
+    log_spam = np.log(p_spam) + np.sum(x * np.log(p_word_spam))
+    log_nonspam = np.log(p_nonspam) + np.sum(x * np.log(p_word_nonspam))
+    if log_spam > log_nonspam :
+        estimated_Y[step] = 1
+```
+
+The mapping to the formulas is direct. The two `np.mean` lines are the
+priors $\hat{P}(y = k)$, the share of each class in the training set. The
+`.sum(axis=0).A1` lines compute $N_{j,k}$, the total count of every word
+within each class (`.A1` flattens the matrix into one vector). The two
+`p_word_*` lines are exactly $\hat{\theta}_{j,k}$ with Laplace
+smoothing, done in one vectorized division. The loop applies the
+log-domain decision to every test message, using `toarray()` because the
+loop iterates over one sparse row at a time.
+
+The notebook's outputs confirm the two implementations agree to the last
+digit: scikit-learn and from-scratch both score **accuracy 0.981** and
+**recall 0.890** on the test set. The manual loop is much slower, but
+seeing the prior, the smoothing and the log-sum in a dozen lines is the
+point of the exercise: "naive Bayes" is not a black box, it is a counting
+table with two additions.
+
+## Word2vec: meaning as a geometry
+
+Word counts throw meaning away: "laptop" and "notebook" are two unrelated
+columns. **Word2vec** instead maps every word to a vector of 300 numbers,
+trained on Google News so that words used in similar contexts end up close
+together in that space. The project loads the pre-trained vectors with
+gensim:
+
+```python
+import gensim.downloader as api
+
+word2vec = api.load("word2vec-google-news-300")
+```
+
+An SMS is then embedded by averaging the vectors of its words. The real
+embedding function, verbatim:
+
+```python
+def sms_embedding(sms):
+    tokens = naive_tokenizer(sms)
+    vecs = [word2vec[w] for w in tokens if w in word2vec]
+    if not vecs:
+        return np.zeros(word2vec.vector_size)
+    return np.mean(vecs, axis=0)  # moyenne des embeddings
+```
+
+The tokenizer is deliberately naive (`sms.lower().split()`), and words
+outside the pre-trained vocabulary are simply skipped. The average of
+several hundred vectors is one 300-dimensional point per SMS, and
+classical models (logistic regression, SVM, LDA, QDA) are fitted on those
+points. The real scores on the test set:
+
+| Model | Accuracy | Recall |
+|---|---|---|
+| Logistic Regression | 0.948 | 0.702 |
+| SVM | 0.951 | 0.775 |
+| LDA | 0.950 | 0.788 |
+| QDA | 0.907 | 0.354 |
+
+The verdict: accuracy drops from 98.1% to about 95%, and recall to
+between 0.70 and 0.79. Averaging static vectors blurs exactly the signal
+spam depends on. "WIN a free trip" and "trip report from my free time"
+share almost the same average even though only one is spam, because the
+average forgets the order of words. Word2vec gives meaning, but a single
+meaning per word, frozen forever.
+
+## BERT: embeddings that depend on context
+
+BERT solves that by producing one embedding per *occurrence*, computed
+from the full sentence, so the same word gets different vectors in
+different contexts. Two preparation steps matter. First, BERT does not
+read raw text: a **tokenizer** splits the message into tokens and maps
+them to integer ids, with `padding` to equalize lengths inside a batch
+and an `attention_mask` that marks, with zeros, which positions are
+padding and should be ignored. Second, the model runs in inference mode,
+without computing gradients:
+
+```python
+import torch
+with torch.no_grad():
+    outputs = bert_model(**token_ids)
+outputs
+```
+
+The message embedding is the mean of the token vectors of the last hidden
+state (mean pooling). The project uses the precomputed embeddings
+delivered with the data, loaded as arrays:
+
+```python
+import numpy as np
+X_train_bert = np.load("data/embeddings_train.npy")
+X_test_bert = np.load("data/embeddings_test.npy")
+```
+
+The same classical classifiers on BERT embeddings give the best results of
+the whole project:
+
+| Model | Accuracy | Recall |
+|---|---|---|
+| Logistic Regression | 0.993 | 0.957 |
+| SVM | 0.990 | 0.946 |
+| LDA | 0.991 | 0.944 |
+| QDA | 0.866 | 0.000 |
+
+The QDA collapse is instructive rather than embarrassing. QDA estimates a
+separate covariance matrix per class, and with thousands of highly
+collinear BERT dimensions those estimates become numerically unusable
+(scikit-learn even prints a "Variables are collinear" warning). The
+lesson generalizes: as representations get richer, the decision rule on
+top should get *simpler*, which is why the humble logistic regression
+wins here.
+
+## Watching for drift
+
+A model is trained once, but production data keeps moving: a **data
+drift** is a change of distribution between the training data and the
+incoming data, and it silently degrades a model. The notebook checks it
+two ways. Statistically, a **t-test** compares the averages of the
+principal components (enough of them to explain 80% of the variance)
+between the train and test embeddings; the t-test is the standard test
+for "are these two groups' averages different by more than chance". In
+parallel, a supervised classifier is trained to recognize which set a
+sample comes from: if the two distributions really differed, that
+classifier would succeed, and since it barely does (best recall 0.6, poor
+accuracy), the conclusion is that no drift is detectable between train
+and test here.
+
+## An unsupervised sanity check
+
+Finally the labels are put away entirely and a **Gaussian mixture model**
+(GMM) is fitted on the BERT embeddings reduced by PCA. A GMM assumes the
+data is a mixture of Gaussian blobs and learns, for each blob, its center,
+its shape and its share of the data; it is "soft" clustering, every point
+gets a probability of belonging to each blob. PCA first compresses the
+embeddings to a handful of dimensions (the scree plot suggests 5), and
+several GMM configurations are compared by the **adjusted Rand index**
+(ARI), a measure of agreement between two clusterings: 1 means perfect
+agreement with the true labels, 0 means what random chance produces. The
+best configuration, 3 components with a tied covariance, reaches an ARI
+of about 0.51: without ever seeing a label, the model recovers groups
+that match the spam / non-spam structure remarkably well. **Likelihood-ratio tests** between candidate GMMs, compared against a
+$\chi^2$ distribution, confirm that each added component is statistically
+significant, so 3 components is not a lucky accident but the shape of the
+data.
+
+[← Back to the project](spam-classification.qmd)

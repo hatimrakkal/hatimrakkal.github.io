@@ -1,0 +1,190 @@
+---
+title: "Neuro-Symbolic Logic Solver: How It Works"
+description: "The PFA system explained for everyone: what logical validity is, how the translator was taught to speak logic, how bridge axioms reconcile vocabularies, and what the numbers mean."
+---
+
+[← Back to the project](neuro-symbolic-solver.qmd)
+
+## What the system decides
+
+A logical problem is a pair $(\Pi, \varphi)$: a set of premises
+$\pi_1, \dots, \pi_n$ (statements taken as given) and a conclusion
+$\varphi$ (the claim to check). The problem is **valid** when the premises
+jointly imply the conclusion:
+
+$$\pi_1 \wedge \pi_2 \wedge \cdots \wedge \pi_n \;\Longrightarrow\; \varphi$$
+
+A tiny example in words: "every dog is an animal" and "every cat is an
+animal" as premises, "no cat is a dog" as the conclusion. Whether that
+holds is not a matter of taste, and it is not something a language model
+should judge by feeling. It is exactly what a **theorem prover** computes:
+a program that manipulates formulas by mechanical rules and either
+produces a proof or fails, with no intuition involved anywhere. The
+language of choice here is **first-order logic** (FOL), the formalism
+where statements become symbols and quantifiers: "every dog is an animal"
+becomes $\forall x.\ \mathrm{Dog}(x) \rightarrow \mathrm{Animal}(x)$.
+
+The catch: the prover cannot read English, it reads formulas. So each
+premise must first be *translated* from natural language into FOL, and
+that is where the trouble starts. Because the premises are translated
+independently, premise one may name the same concept `TeachesMath` while
+premise two names it `Teacher`; the prover sees two unrelated symbols and
+cannot compose a proof. The full decision therefore runs over the
+augmented theory, where $A$ is the set of bridge axioms produced by the
+alignment module:
+
+$$\Pi \cup A \;\models\; \varphi$$
+
+## Teaching a small model to translate
+
+The translator is a compact language model, Qwen3-4B-Instruct-2507 (4
+billion parameters, tiny next to generalist models), adapted by **LoRA**
+instead of being retrained from scratch. LoRA freezes the base weights
+$W_0$ and trains only a low-rank correction carried by two small
+matrices:
+
+$$W \;=\; W_0 + \frac{\alpha}{r}\,BA, \qquad B \in \mathbb{R}^{d \times r}, \quad A \in \mathbb{R}^{r \times k}$$
+
+The intuition: big fine-tuning updates turn out to live in a much
+smaller space than the full weight matrix, so instead of adjusting all
+$d \times k$ numbers, one adjusts a rank-$r$ shortcut through them. The
+factor $\alpha / r$ sets the amplitude of the correction. With rank
+$r = 16$ and $\alpha = 32$, only a tiny fraction of the parameters
+trains, which means modest compute, faster epochs and less forgetting.
+Applying the correction to every linear projection (all attention and
+MLP layers) lets the small model specialize completely. After 2 epochs,
+the translator emits a Prover9-parseable formula in **99.71%** of cases.
+
+The training data comes from the MALLS corpus (around 28,000 verified
+natural-language / FOL pairs), filtered hard for diversity. Why filter?
+A corpus taken raw is full of near-duplicate sentence structures, and a
+model trained on it memorizes the ten common patterns and fails on the
+eleventh. Every formula is therefore encoded structurally, clustered
+with mini-batch k-means into $k = 800$ groups of syntactic shapes, and
+each group contributes at most $m = 14$ formulas, giving 6,088 balanced
+samples: no dense structural mode dominates the training.
+
+## Reconciling independent vocabularies
+
+The alignment module decides which separately-translated symbols must be
+wired together. The first tool is lexical: symbol names are compared with
+a normalized **Levenshtein similarity**, where $d_{\mathrm{edit}}(s, t)$
+counts the minimal insertions, deletions and substitutions between the
+two strings:
+
+$$\mathrm{lev}(s, t) \;=\; 1 - \frac{d_{\mathrm{edit}}(s, t)}{\max(|s|, |t|)}$$
+
+For example, `TeachesMath` and `Teacher` differ by 5 editing operations,
+so the similarity is $1 - 5/11 \approx 0.55$: related, above the report's
+0.85 threshold only for its shorter cousin cases, and clearly a candidate
+to inspect. Similar predicates are grouped, and each group emits
+candidate **bridge axioms** in three logical shapes, implication,
+equivalence, or projection, sized to the arities of the two sides. For
+the cluster $\{\mathrm{TeachesMath}/2,\ \mathrm{Teacher}/1\}$, one
+candidate reads:
+
+$$\forall x, y.\; \mathrm{TeachesMath}(x, y) \rightarrow \mathrm{Teacher}(x)$$
+
+"Whoever teaches math is a teacher." But a candidate is only a guess, and
+a wrong guess is poison: it can make the prover "prove" things that do
+not follow from the actual premises. So each candidate faces two tests,
+and both are run by the prover itself. The **consistency test** asks:
+with the axiom added to the theory, does the prover derive a
+contradiction? If yes, the axiom contradicts the premises and is thrown
+out. The **utility test** asks: can the prover already derive the axiom
+from the premises alone? If yes, the axiom brings nothing new and is
+dropped. Ambiguous survivors are arbitrated by an LLM judge, and the
+accepted axioms form the set $A$ that makes
+$\Pi \cup A \models \varphi$ decidable.
+
+## How the system is graded
+
+The evaluation is two-level, because two things can fail: the translation
+and the proof. The **translator** is graded on parsing rate, exact match,
+vocabulary F1 and, above all, logical equivalence: a formula counts as
+correct when the prover cannot distinguish it from the reference
+translation, which is the strongest notion of "same meaning" available.
+Without alignment the equivalence rate $\mathrm{LE}^0$ is 16.73% on
+average; with alignment it reaches $\mathrm{LE}^A = 69.45\%$, a gain of
+52.71 points.
+
+The **prover** is graded on full problems, and validity and invalidity
+are treated uniformly through a target $\varepsilon$: for a valid problem
+the goal is to prove the conclusion, for an invalid one to prove its
+negation:
+
+$$
+(\Pi, \varepsilon) \;=\;
+\begin{cases}
+(\Pi, \varphi) & \text{if } (\Pi, \varphi) \text{ is valid} \\
+(\Pi, \neg\varphi) & \text{otherwise}
+\end{cases}
+$$
+
+The **resolution rate** compares the system with and without bridge
+axioms over a benchmark set $\mathcal{B}$ of 135 FOLIO problems:
+
+$$\mathrm{RR}^0 = \frac{1}{|\mathcal{B}|}\sum_{B \in \mathcal{B}} \mathbf{1}\!\left[\Pi_B \models \varepsilon_B\right], \qquad \mathrm{RR}^A = \frac{1}{|\mathcal{B}|}\sum_{B \in \mathcal{B}} \mathbf{1}\!\left[\Pi_B \cup A_B \models \varepsilon_B\right]$$
+
+Each problem then falls into one of four transitions between the two
+configurations: repaired (failed without axioms, proved with them),
+regressed (the reverse, the nightmare case), stable (proved in both) or
+untouched (failed in both). The transition counts give the safety
+measures:
+
+$$\mathrm{RepairRate} = \frac{\#\{0 \to 1\}}{|\mathcal{B}|}, \qquad \mathrm{RegressionRate} = \frac{\#\{1 \to 0\}}{|\mathcal{B}|}, \qquad \mathrm{Safety} = 1 - \mathrm{RegressionRate}$$
+
+## What the numbers say
+
+Resolution went from 2.22% (3 problems) to 48.15% (65 problems): 62
+problems repaired, **0 regressions**, so safety and conditional safety
+both sit at 100%. That zero is the headline: the alignment only ever adds
+proofs, it never destroys one, which is what makes the module trustworthy
+enough to leave switched on. The 70 remaining failures drive the report's
+perspectives, stated plainly: constants are still aligned by a single
+binary Levenshtein rule (threshold 0.85), so the next steps are semantic
+(embedding-based) similarities, thresholds learned on an annotated
+corpus, and a logical reward during fine-tuning that optimizes
+equivalence directly rather than treating translation and proving as
+separate worlds.
+
+## Talking to the prover, for real
+
+In the repository, the two prover tests are a thin subprocess wrapper
+around the Prover9 binary: `src/neuro_symbolic_solver/prover/prover9.py`
+writes the theory in Prover9's `formulas(assumptions)` /
+`formulas(goals)` format, runs the binary with a timeout, and reads the
+verdict:
+
+```python
+def is_theory_consistent(theory: str, timeout: int = 30) -> bool:
+    """True if Prover9 fails to derive a contradiction ($F) from the theory.
+
+    Undecidable cases (timeout/error) are conservatively treated as consistent.
+    """
+    output = _run_prover9(theory, goal="$F", timeout=timeout)
+    if "TIMEOUT" in output or "ERROR" in output:
+        # Can't decide -> assume consistent (conservative)
+        return True
+    return "THEOREM PROVED" not in output
+
+
+def proves(theory: str, goal: str, timeout: int = 30) -> bool:
+    """True if Prover9 proves the goal from the theory within the timeout."""
+    output = _run_prover9(theory, goal=goal, timeout=timeout)
+    if "TIMEOUT" in output or "ERROR" in output:
+        return False
+    return "THEOREM PROVED" in output
+```
+
+The mapping to the pipeline is one line each. The consistency test calls
+`is_theory_consistent` on the theory with the candidate axiom appended:
+if Prover9 derives a contradiction, the axiom is rejected. The utility
+test calls `proves(theory, axiom)`: if the premises alone already prove
+the axiom, it adds nothing and is dropped. Note the direction of the
+timeout handling: an undecided case (timeout or error) is treated as
+consistent and as *not* proved, so a slow prover can never silently
+destroy a correct proof, it only stops adding new ones. That asymmetry is
+the same conservative philosophy the 100% safety number reflects.
+
+[← Back to the project](neuro-symbolic-solver.qmd)

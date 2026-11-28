@@ -1,0 +1,233 @@
+---
+title: "Sunspot Forecasting: How It Works"
+description: "The Box-Jenkins methodology explained for everyone: the transformations, the tests and the ARIMA selection behind the sunspot forecasts, with the project's real code."
+---
+
+[← Back to the project](sunspots-time-series.qmd)
+
+## What a time series demands
+
+Ordinary machine learning treats rows as exchangeable: shuffle the table
+and nothing changes. A time series refuses that. The rows are ordered by
+time, adjacent observations are strongly related, and the statistical
+tools assume a property called **stationarity**: the series should have
+the same average level, the same spread and the same kind of behavior
+across the whole period. Real series almost never satisfy that out of the
+box, and solar activity is no exception: it cycles roughly every 11
+years, the cycles do not have equal amplitudes, and a few historical
+peaks are extreme.
+
+The **Box-Jenkins workflow** is the checklist that fixes each of those
+problems in a specific order, and every step below removes one reason the
+final ARIMA model could be wrong. The project applied it end to end, and
+the report shows each step in real code, quoted here.
+
+## Step 1: see the data, flag the outliers
+
+The data is the SILSO yearly sunspot series, 325 annual observations. The
+real import already handles two data quirks: the csv uses semicolons, and
+the value -1 encodes a missing measurement:
+
+```python
+import numpy as np
+import pandas as pd
+from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.stattools import adfuller
+from scipy.stats import bartlett
+
+data = pd.read_csv(
+    "SN_y_tot_V2.0.csv",
+    sep=";",
+    na_values=[-1, -1.0]
+)
+df = data.loc[:, ["Year", "Yearly_mean_total_sunspot_number"]]
+```
+
+A first descriptive pass (boxplot, `df.describe()`) reveals two things:
+the distribution is right-skewed, with most years between the first
+quartile $Q_1 = 24.7$ and the third quartile $Q_3 = 116.3$, and a few
+years of extreme activity sit far above the pack. The interquartile rule
+formalizes "far above": anything beyond one and a half interquartile
+ranges above the third quartile is an outlier. In code:
+
+```python
+Q1 = float(df["Yearly_mean_total_sunspot_number"].quantile(0.25))
+Q3 = float(df["Yearly_mean_total_sunspot_number"].quantile(0.75))
+EIQ = Q3 - Q1
+valeurs_aberrantes = df[df["Yearly_mean_total_sunspot_number"] > Q3 + 1.5*EIQ]
+```
+
+The threshold lands at $Q_3 + 1.5 \times \mathrm{EIQ} = 253.7$, and
+exactly three historical years exceed it. Flagging them matters twice:
+they are real (documented strong maxima), so they are kept rather than
+deleted, but knowing they exist explains why the series needs a
+variance-stabilizing transformation next.
+
+## Step 2: stabilize the spread with a square root
+
+In the sunspot series, high-activity years are not only higher, they are
+*wilder*: the spread of fluctuations grows with the level of the series.
+An ARIMA model assumes constant variance, so the level-dependent spread
+must be tamed before anything else. The classic fix is to model the
+square root of the data instead of the data itself:
+
+$$g(y_t) \;=\; \sqrt{y_t}$$
+
+The square root compresses large values much more than small ones (the
+difference between 100 and 200 shrinks to the difference between 10 and
+14.1), which flattens exactly the wildness of the strong maxima. But the
+project does not take the transformation on faith: it tests it. The
+**Bartlett test** checks whether the variance is the same across the
+whole series by comparing several chronological segments; a large
+p-value means the segments are statistically compatible with equal
+variance. The real code splits the transformed training series into five
+segments and runs the test for both candidate transformations:
+
+```python
+stat_bartlett1, p_value_bartlett1 = bartlett(log_group1, log_group2,
+                                             log_group3, log_group4,
+                                             log_group5)
+stat_bartlett2, p_value_bartlett2 = bartlett(sqrt_group1, sqrt_group2,
+                                             sqrt_group3, sqrt_group4,
+                                             sqrt_group5)
+```
+
+The printed p-values are 0.548 for the square root and 0.246 for the log:
+both transformations are compatible with stable variance, and the square
+root is retained for the modeling.
+
+## Step 3: make the level stable, then prove it
+
+Stationarity also concerns the *level*: a series that wanders upward or
+drifts has no fixed average, and ARIMA needs one. The tool for the level
+is **differencing**: instead of modeling the value of year $t$, model the
+*change* from year $t-1$ to year $t$. The backshift operator $B$ turns
+"one step ago" into arithmetic, and the differenced series is
+
+$$y'_t \;=\; (1 - B)\,y_t \;=\; y_t - y_{t-1}$$
+
+If $d$ rounds of differencing are needed to reach stationarity, the
+series is called integrated of order $d$; here one round suffices, so
+$d = 1$. That $d$ is not a guess either: the **augmented Dickey-Fuller
+test** decides it. The test regresses the change on the level,
+
+$$\Delta y_t \;=\; \alpha + \beta t + \gamma y_{t-1} + \sum_{i=1}^{k}\delta_i\,\Delta y_{t-i} + \varepsilon_t$$
+
+and asks about the coefficient $\gamma$. The intuition: if the series has
+a "home level" it is pulled back to, then $\gamma$ must be negative (a
+year above the level tends to be followed by a drop, and vice versa). If
+$\gamma$ is statistically zero, the series has no home level, it drifts
+freely, which is the **unit root** hypothesis; a small p-value rejects
+the unit root and certifies the differenced series as stationary. That
+certificate is what licenses the ARIMA machinery that follows.
+
+## Step 4: pick p and q with a real selection race
+
+With $d = 1$ settled, the model to fit is the ARIMA family, whose letters
+answer three questions: how many past *values* to remember ($p$, the
+autoregressive order), how many rounds of differencing were applied
+($d$), and how many past *shocks* to remember ($q$, the moving-average
+order). The equation of the differenced series:
+
+$$y'_t \;=\; c + \sum_{i=1}^{p}\phi_i\,y'_{t-i} \;+\; \varepsilon_t \;+\; \sum_{j=1}^{q}\theta_j\,\varepsilon_{t-j}$$
+
+The autocorrelation functions (ACF and PACF) give a first idea of the
+plausible orders, but the project goes further and runs an honest race:
+a grid search over $p \leq 7$ and $q \leq 5$, where every candidate must
+pass two gates before it may compete. The real code, verbatim excerpt:
+
+```python
+model = ARIMA(sqrt_df_train, order=(p, 1, q))
+results = model.fit()
+# 2. Vérification de la convergence
+if not results.mle_retvals['converged']:
+    continue
+p_values = results.pvalues
+non_significant = False
+for coeff, p_value in p_values.items() :
+    if coeff != 'const' and p_value > 0.05:  # Ignorer le terme constant
+        non_significant = True
+        break
+if non_significant : continue
+
+current_bic = results.bic
+if current_bic < bic_min :  # choisir le bic minimal
+    bic_min = current_bic
+    p_retenue, q_retenue = p, q
+```
+
+The first gate is numerical: a candidate whose optimization did not
+converge is unreliable and is dropped. The second gate is statistical:
+every coefficient except the constant must be significant (p-value at
+most 0.05), otherwise the model carries dead weight, and complexity
+without evidence is exactly what the selection is supposed to punish.
+Among the survivors the winner is the model minimizing the information
+criterion, where $k$ is the number of parameters and $\hat{L}$ the
+maximized likelihood:
+
+$$\mathrm{AIC} \;=\; 2k - 2\ln\hat{L}, \qquad \mathrm{BIC} \;=\; k\ln n - 2\ln\hat{L}$$
+
+Both reward fit and punish complexity; BIC's penalty grows with the
+sample size, so it is the stricter judge, and the two criteria together
+select the finalists. The race produced ARIMA(2,1,2) and ARIMA(2,1,3),
+and ARIMA(2,1,3) won (AIC 1086.70, BIC 1109.10 on the 310-point training
+sample). How clear was the victory? The $\Delta$BIC scale of Kass and
+Raftery turns a criterion difference into plain words: 2 to 6 is positive
+evidence, above 10 is very strong.
+
+## Step 5: interrogate the residuals
+
+A well-fitted ARIMA model should leave nothing behind: what remains after
+removing the model's explanation, the **residuals**, should be
+indistinguishable from white noise, the pure unpredictability. The
+**Ljung-Box test** formalizes that check. It sums the squared sample
+autocorrelations $\hat{\rho}_k$ of the residuals over the first $h$ lags,
+
+$$Q \;=\; n(n+2)\sum_{k=1}^{h}\frac{\hat{\rho}_k^2}{n - k} \;\sim\; \chi^2_{h-p-q}$$
+
+and compares the result to a chi-squared distribution with $h - p - q$
+degrees of freedom (the $p$ and $q$ fitted parameters are deducted). A
+large p-value means no autocorrelation survived: nothing systematic is
+left unexplained, and the model can be trusted for forecasting.
+
+## Step 6: measure the forecasts, then make them
+
+Forecast quality is summarized by the mean absolute percentage error,
+which reads naturally: on average, how far is the forecast from the
+truth, in percent of the truth?
+
+$$\mathrm{MAPE} \;=\; \frac{100}{n}\sum_{t=1}^{n}\left|\frac{y_t - \hat{y}_t}{y_t}\right|$$
+
+On the test sample the project's model reaches a MAPE of 11.7%:
+forecasts land within about 12% of reality on average, strong for a
+series with an 11-year cycle of unequal amplitudes.
+
+The final five-year forecast is produced on the square-root scale and
+brought back to sunspot counts. The real code also shows a detail that
+matters: the confidence interval is clipped at zero before being squared
+back, because a sunspot count cannot be negative and squaring a negative
+bound would otherwise produce a nonsense lower bound:
+
+```python
+forecast = results.get_forecast(steps=5)
+conf_int = forecast.conf_int()
+conf_int["lower Yearly_mean_total_sunspot_number"] = np.maximum(
+    conf_int["lower Yearly_mean_total_sunspot_number"], 0)
+intervalle_confiance = np.square(conf_int)  # pour les vrais valeurs
+```
+
+The resulting point forecasts, as printed by the notebook:
+
+| Year | Predicted sunspot number |
+|---|---|
+| 2025 | 133.55 |
+| 2026 | 87.31 |
+| 2027 | 44.98 |
+| 2028 | 20.05 |
+| 2029 | 10.96 |
+
+The trajectory declines smoothly along the descending phase of the solar
+cycle, with the widest uncertainty on the far years, exactly as an honest
+forecast should.
+
+[← Back to the project](sunspots-time-series.qmd)

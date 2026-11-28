@@ -1,0 +1,7 @@
+.quarto/
+_site/
+.Rproj.user
+*.Rproj
+
+/.quarto/
+**/*.quarto_ipynb

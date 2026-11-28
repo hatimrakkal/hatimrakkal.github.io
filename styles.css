@@ -1,0 +1,127 @@
+/* ==========================================================================
+   styles.css — thin custom layer on top of Bootswatch "United".
+   Deliberately reuses ONLY the theme's design language:
+     - United palette via bootstrap color variables (--bs-primary #e95420,
+       --bs-info, --bs-warning, --bs-success, --bs-purple…)
+     - bootstrap borders (--bs-border-width / --bs-border-color)
+     - a hard offset shadow as the site's signature hover effect
+   ========================================================================== */
+
+/* ---- Navbar --------------------------------------------------------------
+   Quarto hard-codes data-bs-theme="dark" on the navbar even on light pages.
+   Restore United's light navbar values (white bg, black text) when the PAGE
+   is light; on dark pages United's dark navbar applies naturally. */
+.navbar {
+  background-color: var(--bs-body-bg);
+}
+html:not([data-bs-theme="dark"]) .navbar[data-bs-theme="dark"] {
+  --bs-body-bg: #fff;
+  --bs-body-color: #212529;
+  --bs-secondary-color: rgba(33, 37, 41, 0.75);
+  --bs-emphasis-color: #000;
+  --bs-navbar-color: #000;
+  --bs-navbar-hover-color: #000;
+  --bs-navbar-active-color: #000;
+  --bs-navbar-brand-color: #000;
+  --bs-navbar-brand-hover-color: #000;
+  --bs-navbar-toggler-border-color: #000;
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23000' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+/* United paints the toggler icon directly on the element; out-rank it here */
+html:not([data-bs-theme="dark"]) .navbar[data-bs-theme="dark"] .navbar-toggler-icon {
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23000' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* ---- Navbar brand: left to the theme's default styling ---- */
+
+/* ---- Hero (home page) ---- */
+.hero {
+  padding: 2.5rem 0 1rem;
+}
+
+/* ---- Cards ---- */
+.card {
+  height: 100%;
+}
+.card.project-card {
+  transition: all 0.3s;
+}
+/* Same motion for every card hover: shadow appears, card lifts */
+.card.project-card:hover {
+  box-shadow: 3px 3px 0 0 var(--bs-border-color);
+  transform: translate(-3px, -3px);
+}
+.card-title {
+  font-weight: 700;
+}
+.card .stack-badges .badge {
+  font-weight: 600;
+}
+
+/* ---- Footer, aligned with United's 2px border rule ---- */
+.nav-footer {
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+/* ---- Skills / info cards: colored corner square per domain ---- */
+.skill-mark {
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  background-color: var(--bs-primary);
+}
+.skill-mark.mark-info    { background-color: var(--bs-info); }
+.skill-mark.mark-warning { background-color: var(--bs-warning); }
+.skill-mark.mark-success { background-color: var(--bs-success); }
+/* United's --bs-orange equals its --bs-primary, so use --bs-danger here
+   to keep the MLOps mark visually distinct from the Machine Learning one. */
+.skill-mark.mark-orange  { background-color: var(--bs-danger); }
+.skill-mark.mark-purple  { background-color: var(--bs-purple); }
+.skill-mark.mark-cyan    { background-color: var(--bs-cyan); }
+
+/* ---- Education timeline: rule + orange square dots (United squares) ---- */
+.timeline {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.timeline-item {
+  position: relative;
+  border-left: var(--bs-border-width) solid var(--bs-border-color);
+  padding: 0 0 1.75rem 1.5rem;
+}
+.timeline-item:last-child {
+  padding-bottom: 0.25rem;
+}
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: calc(-0.65rem - var(--bs-border-width));
+  top: 0.3rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  background-color: var(--bs-primary);
+  border: var(--bs-border-width) solid var(--bs-border-color);
+}
+
+/* ---- Contact list ---- */
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0;
+  border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+}
+.contact-item:last-child {
+  border-bottom: 0;
+}
+.contact-item i {
+  color: var(--bs-primary);
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}

@@ -1,0 +1,65 @@
+---
+title: "Airline Passenger Satisfaction Prediction (ML API)"
+description: "End-to-end machine learning project: a satisfaction-prediction model served through a FastAPI and containerized with Docker."
+---
+
+[← All projects](../projects.qmd)
+
+```{=html}
+<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mt-3">
+  <div class="stack-badges d-flex flex-wrap gap-1">
+    <span class="badge text-bg-light">Python</span>
+    <span class="badge text-bg-light">Scikit-learn</span>
+    <span class="badge text-bg-light">Pandas</span>
+    <span class="badge text-bg-light">NumPy</span>
+    <span class="badge text-bg-light">FastAPI</span>
+    <span class="badge text-bg-light">Pydantic</span>
+    <span class="badge text-bg-light">Docker</span>
+    <span class="badge text-bg-light">Git</span>
+  </div>
+  <span class="badge text-bg-info">November 2026</span>
+</div>
+```
+
+<p class="mt-3">
+  <a class="btn btn-primary btn-sm" href="https://github.com/hatimrakkal/airline-passenger-satisfaction-ml-api" target="_blank" rel="noopener"><i class="bi bi-github me-1"></i>View on GitHub</a>
+</p>
+
+## The project
+
+An end-to-end machine learning project that predicts whether an airline
+passenger is satisfied or dissatisfied based on their flight experience.
+The model takes a structured observation: personal and travel details such
+as class and travel type, flight distance, a series of cabin ratings (wifi,
+seat comfort, onboard service, cleanliness, and so on) and the arrival and
+departure delays. It returns a `"satisfied"` / `"dissatisfied"` verdict.
+
+The full pipeline is designed the way a real service would be: the model is
+trained with scikit-learn, serialized with joblib, and loaded by a FastAPI
+backend that exposes a `POST /prediction` endpoint.
+
+## Serving the model
+
+Input validation is handled by a Pydantic schema (`Observation`) that types
+every field of the request, so malformed payloads are rejected with a clear
+error before ever reaching the model. The API ships with the interactive
+Swagger UI, which makes it possible to test the model directly from a
+browser at `/docs`.
+
+## Deployment
+
+The whole application is containerized with Docker: a `docker build` /
+`docker run` sequence is enough to serve the API, and dependencies are
+managed with `uv` for fast, reproducible installs. The repository contains
+the training notebook, the API application and the Docker configuration.
+
+## Stack
+
+Machine learning: scikit-learn, pandas, NumPy. Serving: FastAPI, Pydantic,
+Uvicorn. Packaging: Docker, uv, joblib.
+
+```{=html}
+<div class="text-center mt-5 mb-4">
+  <a class="btn btn-primary" href="airline-satisfaction-explained.qmd"><i class="bi bi-lightbulb me-1"></i>Explain More</a>
+</div>
+```

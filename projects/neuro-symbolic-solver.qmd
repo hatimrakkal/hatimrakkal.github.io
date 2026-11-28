@@ -1,0 +1,98 @@
+---
+title: "Neuro-Symbolic Logic Solver (PFA Internship)"
+description: "PFA at 3D SMART FACTORY: verifying natural-language reasoning by coupling a fine-tuned LLM translator with the Prover9 logic prover."
+---
+
+[← All projects](../projects.qmd)
+
+```{=html}
+<div class="d-flex justify-content-between align-items-start gap-2 flex-wrap mt-3">
+  <div class="stack-badges d-flex flex-wrap gap-1">
+    <span class="badge text-bg-light">Python</span>
+    <span class="badge text-bg-light">Hugging Face</span>
+    <span class="badge text-bg-light">LoRA / PEFT</span>
+    <span class="badge text-bg-light">Qwen3-4B</span>
+    <span class="badge text-bg-light">Prover9</span>
+    <span class="badge text-bg-light">MALLS</span>
+    <span class="badge text-bg-light">FOLIO</span>
+    <span class="badge text-bg-light">Git</span>
+  </div>
+  <span class="badge text-bg-danger">July 2026</span>
+</div>
+```
+
+<p class="mt-3 d-flex gap-2">
+  <a class="btn btn-primary btn-sm" href="https://github.com/hatimrakkal/neuro-symbolic-solver" target="_blank" rel="noopener"><i class="bi bi-github me-1"></i>View on GitHub</a>
+  <a class="btn btn-outline-dark btn-sm" href="../assets/rapport_pfa_hatim_rakkal.pdf" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1"></i>Read the report (PDF, 62 pages)</a>
+</p>
+
+## The problem
+
+An LLM can produce a reasoning that *looks* right without being right:
+plausibility is not validity, and even very strong models fail a significant
+share of the first-order-logic problems in the FOLIO benchmark. The PFA
+attacked exactly this gap: instead of asking a language model to judge its
+own reasoning, translate the reasoning into first-order logic and let a
+symbolic prover decide.
+
+## The mission
+
+End-of-year internship (PFA) at **3D SMART FACTORY** (Mohammedia),
+supervised by Thierry Bertin-Gardelle. The deliverable is a complete
+neuro-symbolic verification system (translator, alignment module and
+prover pipeline), plus a two-level evaluation protocol and the full report
+(62 pages) linked above.
+
+## The system
+
+A logical problem is a set of premises $\Pi$ and a conclusion $\varphi$, organized as a
+DAG. Each premise is translated **independently** into a first-order logic
+formula in Prover9 syntax by a Qwen3-4B-Instruct-2507 model fine-tuned with
+LoRA. Independent translation has a cost: each premise may name the same
+concept with different symbols. A dedicated **alignment module** therefore
+builds bridge axioms between predicates and constants: lexical similarity
+(Levenshtein), decomposition and skolemization rules, candidate generation,
+filtering by the prover itself and arbitration by an LLM judge. The final
+decision is whether the premises together with the bridge axioms entail the
+conclusion, a relation Prover9 can settle mechanically.
+
+## Fine-tuning the translator
+
+The training set was carved out of the MALLS corpus (~28,000 verified
+natural-language / FOL pairs): Prover9 normalization, logical filtering,
+structural encoding of the syntax tree, mini-batch k-means clustering
+(k = 800 groups, capped per group) and balanced sampling down to 6,088
+formulas. The base model was adapted with LoRA (rank $r = 16$, $\alpha = 32$, all
+linear projection layers, 2 epochs / 686 steps). The resulting translator
+emits a formula Prover9 can parse in **99.71%** of cases, on par with much
+larger generalist models.
+
+## Results
+
+On the FOLIO validation problems (135 True/False problems):
+
+- Logical equivalence of the translation with the reference jumps from
+  **16.73%** without alignment to **69.45%** with alignment (gain of
+  52.71 points, average over five configurations).
+- The prover's resolution rate goes from **2.22%** (3 problems) to
+  **48.15%** (65 problems), a 22-fold multiplication, with 45.93% of problems
+  repaired and **zero regressions** (100% safety: no previously correct
+  proof was ever destroyed).
+- The small fine-tuned 4B model (69.39% equivalence) competes with much
+  larger zero-shot models, and the best configuration overall reaches
+  72.59%.
+
+70 of the 135 problems remain unsolved, which the report treats honestly
+as the next frontier: richer semantic similarity, learned thresholds and a
+logical reward during training are the documented perspectives.
+
+## Stack
+
+Python, Hugging Face transformers / PEFT (LoRA), Qwen3-4B-Instruct-2507,
+Prover9, MALLS and FOLIO, scikit-learn (k-means), Git.
+
+```{=html}
+<div class="text-center mt-5 mb-4">
+  <a class="btn btn-primary" href="neuro-symbolic-solver-explained.qmd"><i class="bi bi-lightbulb me-1"></i>Explain More</a>
+</div>
+```

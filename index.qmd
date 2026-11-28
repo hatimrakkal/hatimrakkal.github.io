@@ -1,0 +1,125 @@
+---
+title: "Hatim Rakkal: Data Science"
+description: "Data Science student at INSEA, passionate about Machine Learning, AI Engineering and NLP."
+page-layout: full
+---
+
+```{=html}
+<style>
+  /* the hero below already shows the name; hide quarto's title block */
+  .quarto-title-block { display: none; }
+</style>
+<div class="hero mb-4">
+  <span class="badge text-bg-primary mb-2">Looking for a final-year internship</span>
+  <h1 class="display-5 fw-bold mb-1">Hatim Rakkal</h1>
+  <p class="lead mb-0">Data Science student at INSEA, Rabat</p>
+</div>
+```
+
+I am a Data Science student at INSEA, trained in statistics and data
+analysis, and passionate about Machine Learning, AI Engineering and NLP.
+I am currently looking for a final-year internship where I can put my
+analytical skills to good use.
+
+```{=html}
+<div class="mt-4 mb-5">
+  <a class="btn btn-primary" href="projects.qmd">View my projects</a>
+  <a class="btn btn-outline-dark" href="assets/cv_hatim_rakkal.pdf" target="_blank" rel="noopener"><i class="bi bi-download me-1"></i>Download CV</a>
+</div>
+```
+
+## Skills
+
+```{=html}
+<div class="grid mt-4 mb-5">
+  <div class="g-col-12 g-col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title d-flex align-items-center gap-2"><span class="skill-mark"></span>Machine Learning &amp; Data</h5>
+        <div class="d-flex flex-wrap gap-1 mt-2">
+          <span class="badge text-bg-light">Python</span>
+          <span class="badge text-bg-light">NumPy</span>
+          <span class="badge text-bg-light">Pandas</span>
+          <span class="badge text-bg-light">Scikit-learn</span>
+          <span class="badge text-bg-light">PyOD</span>
+          <span class="badge text-bg-light">Statsmodels</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="g-col-12 g-col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title d-flex align-items-center gap-2"><span class="skill-mark mark-info"></span>Databases</h5>
+        <div class="d-flex flex-wrap gap-1 mt-2">
+          <span class="badge text-bg-light">SQL (queries, joins, aggregations)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="g-col-12 g-col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title d-flex align-items-center gap-2"><span class="skill-mark mark-warning"></span>AI &amp; NLP</h5>
+        <div class="d-flex flex-wrap gap-1 mt-2">
+          <span class="badge text-bg-light">PyTorch</span>
+          <span class="badge text-bg-light">Hugging Face (transformers, datasets)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="g-col-12 g-col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title d-flex align-items-center gap-2"><span class="skill-mark mark-success"></span>Data Viz</h5>
+        <div class="d-flex flex-wrap gap-1 mt-2">
+          <span class="badge text-bg-light">Matplotlib</span>
+          <span class="badge text-bg-light">Seaborn</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="g-col-12 g-col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title d-flex align-items-center gap-2"><span class="skill-mark mark-orange"></span>MLOps &amp; Tools</h5>
+        <div class="d-flex flex-wrap gap-1 mt-2">
+          <span class="badge text-bg-light">Docker</span>
+          <span class="badge text-bg-light">MLflow</span>
+          <span class="badge text-bg-light">Git</span>
+          <span class="badge text-bg-light">FastAPI</span>
+          <span class="badge text-bg-light">Pydantic</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+
+## Contact
+
+```{=html}
+<div class="row mt-4">
+  <div class="col-12 col-md-6">
+    <div class="contact-item">
+      <i class="bi bi-envelope"></i>
+      <span><a href="mailto:hatimrakkal@gmail.com">hatimrakkal@gmail.com</a></span>
+    </div>
+    <div class="contact-item">
+      <i class="bi bi-telephone"></i>
+      <span><a href="tel:+212767370045">+212 767 370 045</a></span>
+    </div>
+  </div>
+  <div class="col-12 col-md-6">
+    <div class="contact-item">
+      <i class="bi bi-github"></i>
+      <span><a href="https://github.com/hatimrakkal" target="_blank" rel="noopener">github.com/hatimrakkal</a></span>
+    </div>
+    <div class="contact-item">
+      <i class="bi bi-linkedin"></i>
+      <span><a href="https://www.linkedin.com/in/hatim-rakkal" target="_blank" rel="noopener">linkedin.com/in/hatim-rakkal</a></span>
+    </div>
+  </div>
+</div>
+```

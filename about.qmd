@@ -1,0 +1,69 @@
+---
+title: "Experience & Education"
+description: "Hatim Rakkal's background: research internship on LLM evaluation at 3D SMART FACTORY and Data Science studies at INSEA."
+---
+
+## Experience
+
+```{=html}
+<div class="card mt-4 mb-4">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+      <h3 class="card-title h5 mb-0">Projet de Fin d'Année (PFA): Research on LLM Evaluation</h3>
+      <span class="badge text-bg-warning">July 2026</span>
+    </div>
+    <p class="fst-italic text-secondary mb-2 mt-1">3D SMART FACTORY, Mohammedia</p>
+    <ul class="ps-3">
+      <li>Developed a system whose goal is to reliably evaluate LLMs.</li>
+      <li>Research on verifying the validity of natural-language reasoning, by coupling a language model (fine-tuned with LoRA) with a logic prover.</li>
+    </ul>
+    <div class="stack-badges d-flex flex-wrap gap-1">
+      <span class="badge text-bg-light">Python</span>
+      <span class="badge text-bg-light">Hugging Face</span>
+      <span class="badge text-bg-light">Git</span>
+      <span class="badge text-bg-light">NLP</span>
+      <span class="badge text-bg-light">Prover9</span>
+    </div>
+    <div class="mt-2 d-flex gap-2">
+      <a class="btn btn-primary btn-sm" href="https://github.com/hatimrakkal/neuro-symbolic-solver" target="_blank" rel="noopener"><i class="bi bi-github me-1"></i>GitHub</a>
+      <a class="btn btn-outline-dark btn-sm" href="projects/neuro-symbolic-solver.qmd"><i class="bi bi-arrow-right-short me-0"></i>Read more</a>
+    </div>
+  </div>
+</div>
+```
+
+## Education
+
+```{=html}
+<ul class="timeline mt-4 mb-4">
+  <li class="timeline-item">
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+      <span class="fw-bold">Data Science Student</span>
+      <span class="badge text-bg-primary">October 2024 to Present</span>
+    </div>
+    <p class="mb-0">National Institute of Statistics and Applied Economics (INSEA), Rabat.</p>
+  </li>
+  <li class="timeline-item">
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+      <span class="fw-bold">Classes préparatoires aux grandes écoles (CPGE), MPSI track</span>
+      <span class="badge text-bg-info">2022 to 2024</span>
+    </div>
+    <p class="mb-0">Lycée Omar Ibn Abdelaziz, Oujda.</p>
+  </li>
+  <li class="timeline-item">
+    <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+      <span class="fw-bold">Baccalauréat in Mathematical Sciences</span>
+      <span class="badge text-bg-success">2022</span>
+    </div>
+    <p class="mb-0">Lycée Taha Houssine Qualifiant, Nador. Graduated with honors (Très bien).</p>
+  </li>
+</ul>
+```
+
+## CV
+
+```{=html}
+<p class="mt-3">
+  <a class="btn btn-primary" href="assets/cv_hatim_rakkal.pdf" target="_blank" rel="noopener"><i class="bi bi-download me-1"></i>Download the full CV</a>
+</p>
+```
