@@ -1,0 +1,513 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Hatim Rakkal: Data Science",
+    "section": "",
+    "text": "Looking for a final-year internship\n  \n  Data Science student at INSEA, Rabat\nI am a Data Science student at INSEA, trained in statistics and data analysis, and passionate about Machine Learning, AI Engineering and NLP. I am currently looking for a final-year internship where I can put my analytical skills to good use."
+  },
+  {
+    "objectID": "index.html#skills",
+    "href": "index.html#skills",
+    "title": "Hatim Rakkal: Data Science",
+    "section": "Skills",
+    "text": "Skills\n\n  \n    \n      \n        Machine Learning & Data\n        \n          Python\n          NumPy\n          Pandas\n          Scikit-learn\n          PyOD\n          Statsmodels\n        \n      \n    \n  \n  \n    \n      \n        Databases\n        \n          SQL (queries, joins, aggregations)\n        \n      \n    \n  \n  \n    \n      \n        AI & NLP\n        \n          PyTorch\n          Hugging Face (transformers, datasets)\n        \n      \n    \n  \n  \n    \n      \n        Data Viz\n        \n          Matplotlib\n          Seaborn\n        \n      \n    \n  \n  \n    \n      \n        MLOps & Tools\n        \n          Docker\n          MLflow\n          Git\n          FastAPI\n          Pydantic"
+  },
+  {
+    "objectID": "index.html#contact",
+    "href": "index.html#contact",
+    "title": "Hatim Rakkal: Data Science",
+    "section": "Contact",
+    "text": "Contact\n\n  \n    \n      \n      hatimrakkal@gmail.com\n    \n    \n      \n      +212 767 370 045\n    \n  \n  \n    \n      \n      github.com/hatimrakkal\n    \n    \n      \n      linkedin.com/in/hatim-rakkal"
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies.html",
+    "href": "projects/road-traffic-anomalies.html",
+    "title": "Anomaly Detection in Road Traffic",
+    "section": "",
+    "text": "← All projects\nView on GitHub Read the report (PDF)"
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies.html#the-project",
+    "href": "projects/road-traffic-anomalies.html#the-project",
+    "title": "Anomaly Detection in Road Traffic",
+    "section": "The project",
+    "text": "The project\nAn academic project carried out in a team of three, on automatic detection of incidents and anomalies from real freeway traffic data. In road traffic, an anomaly can be a sudden speed drop, unusual congestion or an accident, and catching those situations automatically is what makes traffic data operationally useful. The goal was to study the behavior of real traffic (speed, vehicle volume and occupancy measured on a freeway in Nashville, Tennessee) and to compare several anomaly-detection approaches on it."
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies.html#the-data",
+    "href": "projects/road-traffic-anomalies.html#the-data",
+    "title": "Anomaly Detection in Road Traffic",
+    "section": "The data",
+    "text": "The data\nEach observation contains the day and a Unix timestamp, the position on the freeway, and the measurements of the four lanes: average speed, vehicle volume and occupancy rate. The dataset also provides target variables indicating manually identified anomalies and the presence or absence of an accident, which made an honest evaluation possible."
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies.html#approach",
+    "href": "projects/road-traffic-anomalies.html#approach",
+    "title": "Anomaly Detection in Road Traffic",
+    "section": "Approach",
+    "text": "Approach\nWe structured the work in five steps. First, a theoretical study of the main anomaly-detection approaches. Then exploratory analysis: distributions of the traffic variables, the temporal dynamics of congestion, the speed-versus- occupancy relationship, and the behaviors associated with anomalies. The preprocessing and feature-engineering stage extracted temporal variables, rush-hour indicators, variables describing the gaps between lanes and congestion indicators. Finally, we compared three models (Isolation Forest, One-Class SVM and an autoencoder) and evaluated them with a temporal protocol better suited to incident detection, which accounts for the operational value of a detection that fires slightly early or late."
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies.html#results",
+    "href": "projects/road-traffic-anomalies.html#results",
+    "title": "Anomaly Detection in Road Traffic",
+    "section": "Results",
+    "text": "Results\nThe three models behaved very differently. With the contamination fixed at 0.1, a deliberate choice for road safety where missing a real accident costs more than a few false alarms, the autoencoder detected 77% of the accidents (23% missed) with a mean detection 7.97 minutes before the official report; Isolation Forest detected only 32% of incidents; and the One-Class SVM failed to identify any anomaly, its hyperparameters having been simplified (linear kernel, \\(\\nu = 0.01\\)) to converge on data of this volume.\nThe project also documents its limits honestly: hyperparameters were chosen heuristically, without an exhaustive grid search, and compute was limited; more advanced deep-learning architectures and GPU training are the natural next step.\n\n  Explain More"
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver-explained.html",
+    "href": "projects/neuro-symbolic-solver-explained.html",
+    "title": "Neuro-Symbolic Logic Solver: How It Works",
+    "section": "",
+    "text": "← Back to the project"
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver-explained.html#what-the-system-decides",
+    "href": "projects/neuro-symbolic-solver-explained.html#what-the-system-decides",
+    "title": "Neuro-Symbolic Logic Solver: How It Works",
+    "section": "What the system decides",
+    "text": "What the system decides\nA logical problem is a pair \\((\\Pi, \\varphi)\\): a set of premises \\(\\pi_1, \\dots, \\pi_n\\) (statements taken as given) and a conclusion \\(\\varphi\\) (the claim to check). The problem is valid when the premises jointly imply the conclusion:\n\\[\\pi_1 \\wedge \\pi_2 \\wedge \\cdots \\wedge \\pi_n \\;\\Longrightarrow\\; \\varphi\\]\nA tiny example in words: “every dog is an animal” and “every cat is an animal” as premises, “no cat is a dog” as the conclusion. Whether that holds is not a matter of taste, and it is not something a language model should judge by feeling. It is exactly what a theorem prover computes: a program that manipulates formulas by mechanical rules and either produces a proof or fails, with no intuition involved anywhere. The language of choice here is first-order logic (FOL), the formalism where statements become symbols and quantifiers: “every dog is an animal” becomes \\(\\forall x.\\ \\mathrm{Dog}(x) \\rightarrow \\mathrm{Animal}(x)\\).\nThe catch: the prover cannot read English, it reads formulas. So each premise must first be translated from natural language into FOL, and that is where the trouble starts. Because the premises are translated independently, premise one may name the same concept TeachesMath while premise two names it Teacher; the prover sees two unrelated symbols and cannot compose a proof. The full decision therefore runs over the augmented theory, where \\(A\\) is the set of bridge axioms produced by the alignment module:\n\\[\\Pi \\cup A \\;\\models\\; \\varphi\\]"
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver-explained.html#teaching-a-small-model-to-translate",
+    "href": "projects/neuro-symbolic-solver-explained.html#teaching-a-small-model-to-translate",
+    "title": "Neuro-Symbolic Logic Solver: How It Works",
+    "section": "Teaching a small model to translate",
+    "text": "Teaching a small model to translate\nThe translator is a compact language model, Qwen3-4B-Instruct-2507 (4 billion parameters, tiny next to generalist models), adapted by LoRA instead of being retrained from scratch. LoRA freezes the base weights \\(W_0\\) and trains only a low-rank correction carried by two small matrices:\n\\[W \\;=\\; W_0 + \\frac{\\alpha}{r}\\,BA, \\qquad B \\in \\mathbb{R}^{d \\times r}, \\quad A \\in \\mathbb{R}^{r \\times k}\\]\nThe intuition: big fine-tuning updates turn out to live in a much smaller space than the full weight matrix, so instead of adjusting all \\(d \\times k\\) numbers, one adjusts a rank-\\(r\\) shortcut through them. The factor \\(\\alpha / r\\) sets the amplitude of the correction. With rank \\(r = 16\\) and \\(\\alpha = 32\\), only a tiny fraction of the parameters trains, which means modest compute, faster epochs and less forgetting. Applying the correction to every linear projection (all attention and MLP layers) lets the small model specialize completely. After 2 epochs, the translator emits a Prover9-parseable formula in 99.71% of cases.\nThe training data comes from the MALLS corpus (around 28,000 verified natural-language / FOL pairs), filtered hard for diversity. Why filter? A corpus taken raw is full of near-duplicate sentence structures, and a model trained on it memorizes the ten common patterns and fails on the eleventh. Every formula is therefore encoded structurally, clustered with mini-batch k-means into \\(k = 800\\) groups of syntactic shapes, and each group contributes at most \\(m = 14\\) formulas, giving 6,088 balanced samples: no dense structural mode dominates the training."
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver-explained.html#reconciling-independent-vocabularies",
+    "href": "projects/neuro-symbolic-solver-explained.html#reconciling-independent-vocabularies",
+    "title": "Neuro-Symbolic Logic Solver: How It Works",
+    "section": "Reconciling independent vocabularies",
+    "text": "Reconciling independent vocabularies\nThe alignment module decides which separately-translated symbols must be wired together. The first tool is lexical: symbol names are compared with a normalized Levenshtein similarity, where \\(d_{\\mathrm{edit}}(s, t)\\) counts the minimal insertions, deletions and substitutions between the two strings:\n\\[\\mathrm{lev}(s, t) \\;=\\; 1 - \\frac{d_{\\mathrm{edit}}(s, t)}{\\max(|s|, |t|)}\\]\nFor example, TeachesMath and Teacher differ by 5 editing operations, so the similarity is \\(1 - 5/11 \\approx 0.55\\): related, above the report’s 0.85 threshold only for its shorter cousin cases, and clearly a candidate to inspect. Similar predicates are grouped, and each group emits candidate bridge axioms in three logical shapes, implication, equivalence, or projection, sized to the arities of the two sides. For the cluster \\(\\{\\mathrm{TeachesMath}/2,\\ \\mathrm{Teacher}/1\\}\\), one candidate reads:\n\\[\\forall x, y.\\; \\mathrm{TeachesMath}(x, y) \\rightarrow \\mathrm{Teacher}(x)\\]\n“Whoever teaches math is a teacher.” But a candidate is only a guess, and a wrong guess is poison: it can make the prover “prove” things that do not follow from the actual premises. So each candidate faces two tests, and both are run by the prover itself. The consistency test asks: with the axiom added to the theory, does the prover derive a contradiction? If yes, the axiom contradicts the premises and is thrown out. The utility test asks: can the prover already derive the axiom from the premises alone? If yes, the axiom brings nothing new and is dropped. Ambiguous survivors are arbitrated by an LLM judge, and the accepted axioms form the set \\(A\\) that makes \\(\\Pi \\cup A \\models \\varphi\\) decidable."
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver-explained.html#how-the-system-is-graded",
+    "href": "projects/neuro-symbolic-solver-explained.html#how-the-system-is-graded",
+    "title": "Neuro-Symbolic Logic Solver: How It Works",
+    "section": "How the system is graded",
+    "text": "How the system is graded\nThe evaluation is two-level, because two things can fail: the translation and the proof. The translator is graded on parsing rate, exact match, vocabulary F1 and, above all, logical equivalence: a formula counts as correct when the prover cannot distinguish it from the reference translation, which is the strongest notion of “same meaning” available. Without alignment the equivalence rate \\(\\mathrm{LE}^0\\) is 16.73% on average; with alignment it reaches \\(\\mathrm{LE}^A = 69.45\\%\\), a gain of 52.71 points.\nThe prover is graded on full problems, and validity and invalidity are treated uniformly through a target \\(\\varepsilon\\): for a valid problem the goal is to prove the conclusion, for an invalid one to prove its negation:\n\\[\n(\\Pi, \\varepsilon) \\;=\\;\n\\begin{cases}\n(\\Pi, \\varphi) & \\text{if } (\\Pi, \\varphi) \\text{ is valid} \\\\\n(\\Pi, \\neg\\varphi) & \\text{otherwise}\n\\end{cases}\n\\]\nThe resolution rate compares the system with and without bridge axioms over a benchmark set \\(\\mathcal{B}\\) of 135 FOLIO problems:\n\\[\\mathrm{RR}^0 = \\frac{1}{|\\mathcal{B}|}\\sum_{B \\in \\mathcal{B}} \\mathbf{1}\\!\\left[\\Pi_B \\models \\varepsilon_B\\right], \\qquad \\mathrm{RR}^A = \\frac{1}{|\\mathcal{B}|}\\sum_{B \\in \\mathcal{B}} \\mathbf{1}\\!\\left[\\Pi_B \\cup A_B \\models \\varepsilon_B\\right]\\]\nEach problem then falls into one of four transitions between the two configurations: repaired (failed without axioms, proved with them), regressed (the reverse, the nightmare case), stable (proved in both) or untouched (failed in both). The transition counts give the safety measures:\n\\[\\mathrm{RepairRate} = \\frac{\\#\\{0 \\to 1\\}}{|\\mathcal{B}|}, \\qquad \\mathrm{RegressionRate} = \\frac{\\#\\{1 \\to 0\\}}{|\\mathcal{B}|}, \\qquad \\mathrm{Safety} = 1 - \\mathrm{RegressionRate}\\]"
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver-explained.html#what-the-numbers-say",
+    "href": "projects/neuro-symbolic-solver-explained.html#what-the-numbers-say",
+    "title": "Neuro-Symbolic Logic Solver: How It Works",
+    "section": "What the numbers say",
+    "text": "What the numbers say\nResolution went from 2.22% (3 problems) to 48.15% (65 problems): 62 problems repaired, 0 regressions, so safety and conditional safety both sit at 100%. That zero is the headline: the alignment only ever adds proofs, it never destroys one, which is what makes the module trustworthy enough to leave switched on. The 70 remaining failures drive the report’s perspectives, stated plainly: constants are still aligned by a single binary Levenshtein rule (threshold 0.85), so the next steps are semantic (embedding-based) similarities, thresholds learned on an annotated corpus, and a logical reward during fine-tuning that optimizes equivalence directly rather than treating translation and proving as separate worlds."
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver-explained.html#talking-to-the-prover-for-real",
+    "href": "projects/neuro-symbolic-solver-explained.html#talking-to-the-prover-for-real",
+    "title": "Neuro-Symbolic Logic Solver: How It Works",
+    "section": "Talking to the prover, for real",
+    "text": "Talking to the prover, for real\nIn the repository, the two prover tests are a thin subprocess wrapper around the Prover9 binary: src/neuro_symbolic_solver/prover/prover9.py writes the theory in Prover9’s formulas(assumptions) / formulas(goals) format, runs the binary with a timeout, and reads the verdict:\ndef is_theory_consistent(theory: str, timeout: int = 30) -&gt; bool:\n    \"\"\"True if Prover9 fails to derive a contradiction ($F) from the theory.\n\n    Undecidable cases (timeout/error) are conservatively treated as consistent.\n    \"\"\"\n    output = _run_prover9(theory, goal=\"$F\", timeout=timeout)\n    if \"TIMEOUT\" in output or \"ERROR\" in output:\n        # Can't decide -&gt; assume consistent (conservative)\n        return True\n    return \"THEOREM PROVED\" not in output\n\n\ndef proves(theory: str, goal: str, timeout: int = 30) -&gt; bool:\n    \"\"\"True if Prover9 proves the goal from the theory within the timeout.\"\"\"\n    output = _run_prover9(theory, goal=goal, timeout=timeout)\n    if \"TIMEOUT\" in output or \"ERROR\" in output:\n        return False\n    return \"THEOREM PROVED\" in output\nThe mapping to the pipeline is one line each. The consistency test calls is_theory_consistent on the theory with the candidate axiom appended: if Prover9 derives a contradiction, the axiom is rejected. The utility test calls proves(theory, axiom): if the premises alone already prove the axiom, it adds nothing and is dropped. Note the direction of the timeout handling: an undecided case (timeout or error) is treated as consistent and as not proved, so a slow prover can never silently destroy a correct proof, it only stops adding new ones. That asymmetry is the same conservative philosophy the 100% safety number reflects.\n← Back to the project"
+  },
+  {
+    "objectID": "projects/sunspots-time-series.html",
+    "href": "projects/sunspots-time-series.html",
+    "title": "Sunspot Analysis and Forecasting (Time Series)",
+    "section": "",
+    "text": "← All projects\nView on GitHub Read the report (PDF)"
+  },
+  {
+    "objectID": "projects/sunspots-time-series.html#the-project",
+    "href": "projects/sunspots-time-series.html#the-project",
+    "title": "Sunspot Analysis and Forecasting (Time Series)",
+    "section": "The project",
+    "text": "The project\nA two-person project dedicated to the statistical study and predictive modeling of a historical time series of 325 annual observations of sunspot counts. Solar activity is strongly cyclic, which makes it a classic but non-trivial time-series modeling exercise: the variance is not constant, the series is not stationary, and outlier activity peaks have to be handled carefully."
+  },
+  {
+    "objectID": "projects/sunspots-time-series.html#methodology-box-jenkins",
+    "href": "projects/sunspots-time-series.html#methodology-box-jenkins",
+    "title": "Sunspot Analysis and Forecasting (Time Series)",
+    "section": "Methodology (Box-Jenkins)",
+    "text": "Methodology (Box-Jenkins)\nWe applied the Box-Jenkins protocol rigorously. After descriptive analysis and outlier detection, a square-root transformation stabilized the variance, a choice validated statistically by a Bartlett test. Stationarity in mean was checked with the augmented Dickey-Fuller test, leading to an integrated process of order 1, written I(1), handled by first differencing.\nModel identification relied on the autocorrelation functions (ACF/PACF), and competing ARIMA specifications were compared by minimizing the AIC and BIC information criteria, with a \\(\\Delta\\)BIC-based comparison following Kass & Raftery. Finally, residuals were checked with the Ljung-Box test to confirm white-noise behavior and the independence of the selected model."
+  },
+  {
+    "objectID": "projects/sunspots-time-series.html#results",
+    "href": "projects/sunspots-time-series.html#results",
+    "title": "Sunspot Analysis and Forecasting (Time Series)",
+    "section": "Results",
+    "text": "Results\nThe selected model is ARIMA(2,1,3), chosen over ARIMA(2,1,2) by the information criteria (AIC 1086.70, BIC 1109.10 on the 310-point training sample), with all coefficients significant and residuals passing the Ljung-Box test. On the test sample it reached a MAPE of 11.7%, which guarantees a strong reliability of the predictions. The five-year forecast declines smoothly along the descending phase of the solar cycle: 133.6 (2025), 87.3 (2026), 45.0 (2027), 20.1 (2028) and 11.0 (2029).\n\n  Explain More"
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver.html",
+    "href": "projects/neuro-symbolic-solver.html",
+    "title": "Neuro-Symbolic Logic Solver (PFA Internship)",
+    "section": "",
+    "text": "← All projects\nView on GitHub Read the report (PDF, 62 pages)"
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver.html#the-problem",
+    "href": "projects/neuro-symbolic-solver.html#the-problem",
+    "title": "Neuro-Symbolic Logic Solver (PFA Internship)",
+    "section": "The problem",
+    "text": "The problem\nAn LLM can produce a reasoning that looks right without being right: plausibility is not validity, and even very strong models fail a significant share of the first-order-logic problems in the FOLIO benchmark. The PFA attacked exactly this gap: instead of asking a language model to judge its own reasoning, translate the reasoning into first-order logic and let a symbolic prover decide."
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver.html#the-mission",
+    "href": "projects/neuro-symbolic-solver.html#the-mission",
+    "title": "Neuro-Symbolic Logic Solver (PFA Internship)",
+    "section": "The mission",
+    "text": "The mission\nEnd-of-year internship (PFA) at 3D SMART FACTORY (Mohammedia), supervised by Thierry Bertin-Gardelle. The deliverable is a complete neuro-symbolic verification system (translator, alignment module and prover pipeline), plus a two-level evaluation protocol and the full report (62 pages) linked above."
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver.html#the-system",
+    "href": "projects/neuro-symbolic-solver.html#the-system",
+    "title": "Neuro-Symbolic Logic Solver (PFA Internship)",
+    "section": "The system",
+    "text": "The system\nA logical problem is a set of premises \\(\\Pi\\) and a conclusion \\(\\varphi\\), organized as a DAG. Each premise is translated independently into a first-order logic formula in Prover9 syntax by a Qwen3-4B-Instruct-2507 model fine-tuned with LoRA. Independent translation has a cost: each premise may name the same concept with different symbols. A dedicated alignment module therefore builds bridge axioms between predicates and constants: lexical similarity (Levenshtein), decomposition and skolemization rules, candidate generation, filtering by the prover itself and arbitration by an LLM judge. The final decision is whether the premises together with the bridge axioms entail the conclusion, a relation Prover9 can settle mechanically."
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver.html#fine-tuning-the-translator",
+    "href": "projects/neuro-symbolic-solver.html#fine-tuning-the-translator",
+    "title": "Neuro-Symbolic Logic Solver (PFA Internship)",
+    "section": "Fine-tuning the translator",
+    "text": "Fine-tuning the translator\nThe training set was carved out of the MALLS corpus (~28,000 verified natural-language / FOL pairs): Prover9 normalization, logical filtering, structural encoding of the syntax tree, mini-batch k-means clustering (k = 800 groups, capped per group) and balanced sampling down to 6,088 formulas. The base model was adapted with LoRA (rank \\(r = 16\\), \\(\\alpha = 32\\), all linear projection layers, 2 epochs / 686 steps). The resulting translator emits a formula Prover9 can parse in 99.71% of cases, on par with much larger generalist models."
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver.html#results",
+    "href": "projects/neuro-symbolic-solver.html#results",
+    "title": "Neuro-Symbolic Logic Solver (PFA Internship)",
+    "section": "Results",
+    "text": "Results\nOn the FOLIO validation problems (135 True/False problems):\n\nLogical equivalence of the translation with the reference jumps from 16.73% without alignment to 69.45% with alignment (gain of 52.71 points, average over five configurations).\nThe prover’s resolution rate goes from 2.22% (3 problems) to 48.15% (65 problems), a 22-fold multiplication, with 45.93% of problems repaired and zero regressions (100% safety: no previously correct proof was ever destroyed).\nThe small fine-tuned 4B model (69.39% equivalence) competes with much larger zero-shot models, and the best configuration overall reaches 72.59%.\n\n70 of the 135 problems remain unsolved, which the report treats honestly as the next frontier: richer semantic similarity, learned thresholds and a logical reward during training are the documented perspectives."
+  },
+  {
+    "objectID": "projects/neuro-symbolic-solver.html#stack",
+    "href": "projects/neuro-symbolic-solver.html#stack",
+    "title": "Neuro-Symbolic Logic Solver (PFA Internship)",
+    "section": "Stack",
+    "text": "Stack\nPython, Hugging Face transformers / PEFT (LoRA), Qwen3-4B-Instruct-2507, Prover9, MALLS and FOLIO, scikit-learn (k-means), Git.\n\n  Explain More"
+  },
+  {
+    "objectID": "projects/spam-classification-explained.html",
+    "href": "projects/spam-classification-explained.html",
+    "title": "Spam / Non-Spam Classification: How It Works",
+    "section": "",
+    "text": "← Back to the project"
+  },
+  {
+    "objectID": "projects/spam-classification-explained.html#what-a-spam-filter-is-and-what-the-project-tests",
+    "href": "projects/spam-classification-explained.html#what-a-spam-filter-is-and-what-the-project-tests",
+    "title": "Spam / Non-Spam Classification: How It Works",
+    "section": "What a spam filter is, and what the project tests",
+    "text": "What a spam filter is, and what the project tests\nA spam filter is a binary classifier: a program that reads one message and outputs one of two labels, spam or non-spam. The classifier part is old news, and that is exactly the point: the project keeps the classifiers simple and varies the representation, the way the text of an SMS is turned into numbers a machine can learn from. Three generations are compared on the same data: word counts (the 1990s classic), word2vec averages (2013), and BERT embeddings (2018). If the representation really is the lever, the same simple classifiers should get better and better as the representation improves. They do."
+  },
+  {
+    "objectID": "projects/spam-classification-explained.html#turning-words-into-numbers",
+    "href": "projects/spam-classification-explained.html#turning-words-into-numbers",
+    "title": "Spam / Non-Spam Classification: How It Works",
+    "section": "Turning words into numbers",
+    "text": "Turning words into numbers\nThe first representation is the bag of words. The real code from the notebook:\nfrom sklearn.feature_extraction.text import CountVectorizer\n\nvectorizer = CountVectorizer()\ntransformed_X_train = vectorizer.fit_transform(X_train)\nvectorizer.get_feature_names_out() # Pour extraire le vocabulaire trouvé\nThe vectorizer scans the whole training set, builds the vocabulary of all words seen, and then represents each SMS as one number per word of that vocabulary: how many times the word appears. A worked example makes it concrete. Suppose the whole vocabulary had only four words, free, prize, meeting, project, and the training set had two messages, the spam “free free prize” and the non-spam “meeting project”. The count matrix would be:\n\n\n\nMessage\nfree\nprize\nmeeting\nproject\n\n\n\n\n“free free prize” (spam)\n2\n1\n0\n0\n\n\n“meeting project” (non-spam)\n0\n0\n1\n1\n\n\n\nMultinomial naive Bayes reads that table. It models, for each class \\(k\\), the probability of each word’s count, so that a message with counts \\(\\mathbf{x} = (x_1, \\dots, x_b)\\) over a vocabulary of \\(b\\) words gets a class-conditional likelihood that factorizes word by word:\n\\[P(y = k \\mid \\mathbf{x}) \\;\\propto\\; P(y = k) \\prod_{j=1}^{b} \\theta_{j,k}^{x_j}\\]\nThe word “naive” means one assumption: the counts of different words are treated as independent given the class. That is false in linguistics (“free” and “prize” travel together) but surprisingly harmless in practice, and it makes the model computable in one pass. Each \\(\\theta_{j,k}\\) is estimated from the training table with Laplace smoothing, where \\(N_{j,k}\\) counts the occurrences of word \\(j\\) in class \\(k\\), \\(N_k\\) is the total word count of class \\(k\\), and \\(b\\) is the vocabulary size:\n\\[\\hat{\\theta}_{j,k} \\;=\\; \\frac{N_{j,k} + 1}{N_k + b}\\]\nThe \\(+1\\) in the numerator is the smoothing: it guarantees no word has a probability of exactly zero, because a single unseen word would multiply the whole product down to zero and erase every other piece of evidence. In the toy example, \\(N_{\\text{spam}} = 3\\) and \\(b = 4\\), so \\(\\hat{\\theta}_{\\text{free},\\text{spam}} = \\frac{3}{7} \\approx 0.43\\) while for the non-spam class \\(\\hat{\\theta}_{\\text{free},\\text{ham}} = \\frac{1}{6} \\approx 0.17\\): the word “free” is three times more likely in spam than in ham, and that ratio is what the classifier feeds on.\nThe decision compares the two classes in the log domain: multiplying thousands of small probabilities underflows to zero in floating point, so one takes logarithms and adds instead:\n\\[\\hat{y} \\;=\\; \\mathbf{1}\\!\\left[\\ln \\hat{P}(\\mathrm{spam}) + \\sum_{j} x_j \\ln \\hat{\\theta}_{j,\\mathrm{spam}} \\;&gt;\\; \\ln \\hat{P}(\\mathrm{ham}) + \\sum_{j} x_j \\ln \\hat{\\theta}_{j,\\mathrm{ham}}\\right]\\]\nContinue the toy example with the message “free prize”: the spam side scores \\(\\ln 0.5 + \\ln \\frac{3}{7} + \\ln \\frac{2}{7} \\approx -2.79\\) and the ham side \\(\\ln 0.5 + \\ln \\frac{1}{6} + \\ln \\frac{1}{6} \\approx -4.28\\). The spam score is higher, so the message is classified as spam. On the real dataset, scikit-learn’s MultinomialNB reaches 98.1% accuracy and 89.0% recall on the test set."
+  },
+  {
+    "objectID": "projects/spam-classification-explained.html#from-scratch-same-answer",
+    "href": "projects/spam-classification-explained.html#from-scratch-same-answer",
+    "title": "Spam / Non-Spam Classification: How It Works",
+    "section": "From scratch, same answer",
+    "text": "From scratch, same answer\nQuestion 3 of the project asks to re-implement this classifier with NumPy alone, no scikit-learn. The real code, verbatim:\na,b = transformed_X_train.shape\n\np_spam = np.mean(Y_train == 1)\np_nonspam = np.mean(Y_train == 0)\n\n# Word counts par classe\nword_counts_spam = transformed_X_train[Y_train == 1].sum(axis=0).A1\nword_counts_nonspam = transformed_X_train[Y_train == 0].sum(axis=0).A1\n\n# Totaux\ntotal_spam = word_counts_spam.sum()\ntotal_nonspam = word_counts_nonspam.sum()\n\np_word_spam = (word_counts_spam + 1) / (total_spam + b)\np_word_nonspam = (word_counts_nonspam + 1) / (total_nonspam + b)\n\n# Prédictions\nestimated_Y = np.zeros(X_test.shape[0], dtype='i8')\nfor step, x in enumerate(transformed_X_test) :\n    x = x.toarray()[0]\n    log_spam = np.log(p_spam) + np.sum(x * np.log(p_word_spam))\n    log_nonspam = np.log(p_nonspam) + np.sum(x * np.log(p_word_nonspam))\n    if log_spam &gt; log_nonspam :\n        estimated_Y[step] = 1\nThe mapping to the formulas is direct. The two np.mean lines are the priors \\(\\hat{P}(y = k)\\), the share of each class in the training set. The .sum(axis=0).A1 lines compute \\(N_{j,k}\\), the total count of every word within each class (.A1 flattens the matrix into one vector). The two p_word_* lines are exactly \\(\\hat{\\theta}_{j,k}\\) with Laplace smoothing, done in one vectorized division. The loop applies the log-domain decision to every test message, using toarray() because the loop iterates over one sparse row at a time.\nThe notebook’s outputs confirm the two implementations agree to the last digit: scikit-learn and from-scratch both score accuracy 0.981 and recall 0.890 on the test set. The manual loop is much slower, but seeing the prior, the smoothing and the log-sum in a dozen lines is the point of the exercise: “naive Bayes” is not a black box, it is a counting table with two additions."
+  },
+  {
+    "objectID": "projects/spam-classification-explained.html#word2vec-meaning-as-a-geometry",
+    "href": "projects/spam-classification-explained.html#word2vec-meaning-as-a-geometry",
+    "title": "Spam / Non-Spam Classification: How It Works",
+    "section": "Word2vec: meaning as a geometry",
+    "text": "Word2vec: meaning as a geometry\nWord counts throw meaning away: “laptop” and “notebook” are two unrelated columns. Word2vec instead maps every word to a vector of 300 numbers, trained on Google News so that words used in similar contexts end up close together in that space. The project loads the pre-trained vectors with gensim:\nimport gensim.downloader as api\n\nword2vec = api.load(\"word2vec-google-news-300\")\nAn SMS is then embedded by averaging the vectors of its words. The real embedding function, verbatim:\ndef sms_embedding(sms):\n    tokens = naive_tokenizer(sms)\n    vecs = [word2vec[w] for w in tokens if w in word2vec]\n    if not vecs:\n        return np.zeros(word2vec.vector_size)\n    return np.mean(vecs, axis=0)  # moyenne des embeddings\nThe tokenizer is deliberately naive (sms.lower().split()), and words outside the pre-trained vocabulary are simply skipped. The average of several hundred vectors is one 300-dimensional point per SMS, and classical models (logistic regression, SVM, LDA, QDA) are fitted on those points. The real scores on the test set:\n\n\n\nModel\nAccuracy\nRecall\n\n\n\n\nLogistic Regression\n0.948\n0.702\n\n\nSVM\n0.951\n0.775\n\n\nLDA\n0.950\n0.788\n\n\nQDA\n0.907\n0.354\n\n\n\nThe verdict: accuracy drops from 98.1% to about 95%, and recall to between 0.70 and 0.79. Averaging static vectors blurs exactly the signal spam depends on. “WIN a free trip” and “trip report from my free time” share almost the same average even though only one is spam, because the average forgets the order of words. Word2vec gives meaning, but a single meaning per word, frozen forever."
+  },
+  {
+    "objectID": "projects/spam-classification-explained.html#bert-embeddings-that-depend-on-context",
+    "href": "projects/spam-classification-explained.html#bert-embeddings-that-depend-on-context",
+    "title": "Spam / Non-Spam Classification: How It Works",
+    "section": "BERT: embeddings that depend on context",
+    "text": "BERT: embeddings that depend on context\nBERT solves that by producing one embedding per occurrence, computed from the full sentence, so the same word gets different vectors in different contexts. Two preparation steps matter. First, BERT does not read raw text: a tokenizer splits the message into tokens and maps them to integer ids, with padding to equalize lengths inside a batch and an attention_mask that marks, with zeros, which positions are padding and should be ignored. Second, the model runs in inference mode, without computing gradients:\nimport torch\nwith torch.no_grad():\n    outputs = bert_model(**token_ids)\noutputs\nThe message embedding is the mean of the token vectors of the last hidden state (mean pooling). The project uses the precomputed embeddings delivered with the data, loaded as arrays:\nimport numpy as np\nX_train_bert = np.load(\"data/embeddings_train.npy\")\nX_test_bert = np.load(\"data/embeddings_test.npy\")\nThe same classical classifiers on BERT embeddings give the best results of the whole project:\n\n\n\nModel\nAccuracy\nRecall\n\n\n\n\nLogistic Regression\n0.993\n0.957\n\n\nSVM\n0.990\n0.946\n\n\nLDA\n0.991\n0.944\n\n\nQDA\n0.866\n0.000\n\n\n\nThe QDA collapse is instructive rather than embarrassing. QDA estimates a separate covariance matrix per class, and with thousands of highly collinear BERT dimensions those estimates become numerically unusable (scikit-learn even prints a “Variables are collinear” warning). The lesson generalizes: as representations get richer, the decision rule on top should get simpler, which is why the humble logistic regression wins here."
+  },
+  {
+    "objectID": "projects/spam-classification-explained.html#watching-for-drift",
+    "href": "projects/spam-classification-explained.html#watching-for-drift",
+    "title": "Spam / Non-Spam Classification: How It Works",
+    "section": "Watching for drift",
+    "text": "Watching for drift\nA model is trained once, but production data keeps moving: a data drift is a change of distribution between the training data and the incoming data, and it silently degrades a model. The notebook checks it two ways. Statistically, a t-test compares the averages of the principal components (enough of them to explain 80% of the variance) between the train and test embeddings; the t-test is the standard test for “are these two groups’ averages different by more than chance”. In parallel, a supervised classifier is trained to recognize which set a sample comes from: if the two distributions really differed, that classifier would succeed, and since it barely does (best recall 0.6, poor accuracy), the conclusion is that no drift is detectable between train and test here."
+  },
+  {
+    "objectID": "projects/spam-classification-explained.html#an-unsupervised-sanity-check",
+    "href": "projects/spam-classification-explained.html#an-unsupervised-sanity-check",
+    "title": "Spam / Non-Spam Classification: How It Works",
+    "section": "An unsupervised sanity check",
+    "text": "An unsupervised sanity check\nFinally the labels are put away entirely and a Gaussian mixture model (GMM) is fitted on the BERT embeddings reduced by PCA. A GMM assumes the data is a mixture of Gaussian blobs and learns, for each blob, its center, its shape and its share of the data; it is “soft” clustering, every point gets a probability of belonging to each blob. PCA first compresses the embeddings to a handful of dimensions (the scree plot suggests 5), and several GMM configurations are compared by the adjusted Rand index (ARI), a measure of agreement between two clusterings: 1 means perfect agreement with the true labels, 0 means what random chance produces. The best configuration, 3 components with a tied covariance, reaches an ARI of about 0.51: without ever seeing a label, the model recovers groups that match the spam / non-spam structure remarkably well. Likelihood-ratio tests between candidate GMMs, compared against a \\(\\chi^2\\) distribution, confirm that each added component is statistically significant, so 3 components is not a lucky accident but the shape of the data.\n← Back to the project"
+  },
+  {
+    "objectID": "projects.html",
+    "href": "projects.html",
+    "title": "Projects",
+    "section": "",
+    "text": "A selection of Data Science and Machine Learning projects, from exploratory analysis to deployed APIs. Click Read more on any card for the full story of the project.\n\n\n  \n    \n      \n        \n          Kaggle Competition: Used-Car Sale-in-30-Days Prediction\n          November 2026\n        \n        \n          Two-person project: predicting whether a used car will sell within 30 days, based on classified ads.\n          Feature engineering (price and mileage extraction from listing text, keyword aggregates), TF-IDF + SVD, and image quality control with CLIP (off-topic photo detection); CatBoost + logistic regression blend.\n        \n        \n          Python\n          CatBoost\n          Scikit-learn\n          Pandas\n          NumPy\n          CLIP (Hugging Face)\n          Git\n        \n      \n      \n        Read more\n      \n    \n  \n\n  \n    \n      \n        \n          Airline Passenger Satisfaction Prediction (ML API)\n          November 2026\n        \n        \n          End-to-end project: training a classification model to predict passenger satisfaction from their flight experience, served through a FastAPI and containerized with Docker.\n          Input validation schema defined with Pydantic and model serialization with joblib.\n        \n        \n          Python\n          Scikit-learn\n          Pandas\n          NumPy\n          FastAPI\n          Pydantic\n          Docker\n          Git\n        \n      \n      \n        Read more\n        GitHub\n      \n    \n  \n\n  \n    \n      \n        \n          Neuro-Symbolic Logic Solver (PFA)\n          July 2026\n        \n        \n          PFA at 3D SMART FACTORY: verifying natural-language reasoning with first-order logic. A Qwen3-4B translator fine-tuned with LoRA turns each premise into a Prover9 formula.\n          An alignment module builds bridge axioms between the independently translated vocabularies (Levenshtein similarity, candidate generation, prover filtering, LLM-judge arbitration): resolution rate from 2.22% to 48.15% on FOLIO, with zero regressions.\n        \n        \n          Python\n          Hugging Face\n          LoRA / PEFT\n          Qwen3-4B\n          Prover9\n          FOLIO\n          Git\n        \n      \n      \n        Read more\n        GitHub\n      \n    \n  \n\n  \n    \n      \n        \n          Anomaly Detection in Road Traffic\n          June 2026\n        \n        \n          Traffic data analysis to identify incidents. Preprocessing, model comparison (Isolation Forest, One-Class SVM, Autoencoder) and performance evaluation.\n        \n        \n          Python\n          Scikit-learn\n          Pandas\n          Git\n          PyOD\n        \n      \n      \n        Read more\n        GitHub\n      \n    \n  \n\n  \n    \n      \n        \n          Spam / Non-Spam SMS Classification\n          November 2025\n        \n        \n          Multivariate statistics project: SMS spam detection across three generations of text representations: bag-of-words with naive Bayes (re-implemented from scratch in NumPy), word2vec means, and BERT embeddings.\n          Logistic regression on BERT embeddings reaches 99.3% accuracy / 95.7% recall on the test set; plus PCA/t-SNE visualization, a data-drift study and an unsupervised GMM analysis (adjusted Rand index of about 0.51).\n        \n        \n          Python\n          Scikit-learn\n          NumPy\n          Gensim\n          Transformers (BERT)\n          PyTorch\n          Git\n        \n      \n      \n        Read more\n        GitHub\n      \n    \n  \n\n  \n    \n      \n        \n          Sunspot Analysis and Forecasting (Time Series)\n          May 2025\n        \n        \n          Two-person project: descriptive analysis of a series of 325 annual observations, stationarity tests (augmented Dickey-Fuller, Bartlett), transformations (log, square root) and differencing.\n          ARIMA model identification and selection using the Box-Jenkins method (ACF/PACF, AIC/BIC criteria, BIC-difference comparison following Kass & Raftery) and a 5-year forecast.\n        \n        \n          Python\n          Pandas\n          NumPy\n          Statsmodels\n          SciPy\n          Matplotlib\n          Seaborn\n        \n      \n      \n        Read more\n        GitHub"
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "Experience & Education",
+    "section": "",
+    "text": "July 2026\n    \n    3D SMART FACTORY, Mohammedia\n    \n      Developed a system whose goal is to reliably evaluate LLMs.\n      Research on verifying the validity of natural-language reasoning, by coupling a language model (fine-tuned with LoRA) with a logic prover.\n    \n    \n      Python\n      Hugging Face\n      Git\n      NLP\n      Prover9\n    \n    \n      GitHub\n      Read more"
+  },
+  {
+    "objectID": "about.html#experience",
+    "href": "about.html#experience",
+    "title": "Experience & Education",
+    "section": "",
+    "text": "July 2026\n    \n    3D SMART FACTORY, Mohammedia\n    \n      Developed a system whose goal is to reliably evaluate LLMs.\n      Research on verifying the validity of natural-language reasoning, by coupling a language model (fine-tuned with LoRA) with a logic prover.\n    \n    \n      Python\n      Hugging Face\n      Git\n      NLP\n      Prover9\n    \n    \n      GitHub\n      Read more"
+  },
+  {
+    "objectID": "about.html#education",
+    "href": "about.html#education",
+    "title": "Experience & Education",
+    "section": "Education",
+    "text": "Education\n\n  \n    \n      Data Science Student\n      October 2024 to Present\n    \n    National Institute of Statistics and Applied Economics (INSEA), Rabat.\n  \n  \n    \n      Classes préparatoires aux grandes écoles (CPGE), MPSI track\n      2022 to 2024\n    \n    Lycée Omar Ibn Abdelaziz, Oujda.\n  \n  \n    \n      Baccalauréat in Mathematical Sciences\n      2022\n    \n    Lycée Taha Houssine Qualifiant, Nador. Graduated with honors (Très bien)."
+  },
+  {
+    "objectID": "about.html#cv",
+    "href": "about.html#cv",
+    "title": "Experience & Education",
+    "section": "CV",
+    "text": "CV\n\n  Download the full CV"
+  },
+  {
+    "objectID": "projects/airline-satisfaction.html",
+    "href": "projects/airline-satisfaction.html",
+    "title": "Airline Passenger Satisfaction Prediction (ML API)",
+    "section": "",
+    "text": "← All projects\nView on GitHub"
+  },
+  {
+    "objectID": "projects/airline-satisfaction.html#the-project",
+    "href": "projects/airline-satisfaction.html#the-project",
+    "title": "Airline Passenger Satisfaction Prediction (ML API)",
+    "section": "The project",
+    "text": "The project\nAn end-to-end machine learning project that predicts whether an airline passenger is satisfied or dissatisfied based on their flight experience. The model takes a structured observation: personal and travel details such as class and travel type, flight distance, a series of cabin ratings (wifi, seat comfort, onboard service, cleanliness, and so on) and the arrival and departure delays. It returns a \"satisfied\" / \"dissatisfied\" verdict.\nThe full pipeline is designed the way a real service would be: the model is trained with scikit-learn, serialized with joblib, and loaded by a FastAPI backend that exposes a POST /prediction endpoint."
+  },
+  {
+    "objectID": "projects/airline-satisfaction.html#serving-the-model",
+    "href": "projects/airline-satisfaction.html#serving-the-model",
+    "title": "Airline Passenger Satisfaction Prediction (ML API)",
+    "section": "Serving the model",
+    "text": "Serving the model\nInput validation is handled by a Pydantic schema (Observation) that types every field of the request, so malformed payloads are rejected with a clear error before ever reaching the model. The API ships with the interactive Swagger UI, which makes it possible to test the model directly from a browser at /docs."
+  },
+  {
+    "objectID": "projects/airline-satisfaction.html#deployment",
+    "href": "projects/airline-satisfaction.html#deployment",
+    "title": "Airline Passenger Satisfaction Prediction (ML API)",
+    "section": "Deployment",
+    "text": "Deployment\nThe whole application is containerized with Docker: a docker build / docker run sequence is enough to serve the API, and dependencies are managed with uv for fast, reproducible installs. The repository contains the training notebook, the API application and the Docker configuration."
+  },
+  {
+    "objectID": "projects/airline-satisfaction.html#stack",
+    "href": "projects/airline-satisfaction.html#stack",
+    "title": "Airline Passenger Satisfaction Prediction (ML API)",
+    "section": "Stack",
+    "text": "Stack\nMachine learning: scikit-learn, pandas, NumPy. Serving: FastAPI, Pydantic, Uvicorn. Packaging: Docker, uv, joblib.\n\n  Explain More"
+  },
+  {
+    "objectID": "projects/used-cars-kaggle.html",
+    "href": "projects/used-cars-kaggle.html",
+    "title": "Kaggle Competition: Used-Car Sale-in-30-Days Prediction",
+    "section": "",
+    "text": "← All projects"
+  },
+  {
+    "objectID": "projects/used-cars-kaggle.html#the-challenge",
+    "href": "projects/used-cars-kaggle.html#the-challenge",
+    "title": "Kaggle Competition: Used-Car Sale-in-30-Days Prediction",
+    "section": "The challenge",
+    "text": "The challenge\nThis was a two-person project for a Kaggle competition: from the text and photos of a used-car classified ad, predict whether the car will actually sell within 30 days. The interesting difficulty is that the outcome is not about the car alone: price, description quality and photo quality all carry a signal, and much of that signal is buried in free text and images rather than in clean numeric columns."
+  },
+  {
+    "objectID": "projects/used-cars-kaggle.html#approach",
+    "href": "projects/used-cars-kaggle.html#approach",
+    "title": "Kaggle Competition: Used-Car Sale-in-30-Days Prediction",
+    "section": "Approach",
+    "text": "Approach\nWe built most of the value in feature engineering. From the raw listing text we extracted the price and the mileage, since these are the two variables a buyer looks at first, and we aggregated keyword statistics (words appearing in the description) so that vocabulary choices could feed the model. On top of that we vectorized the descriptions with TF-IDF and compressed the resulting sparse matrix with SVD, which gives the tabular model a compact semantic representation of each ad instead of thousands of raw word counts.\nBecause listings come with photos, we used CLIP (Hugging Face) as an image quality-control step: embeddings from the model let us detect off-topic photos, so ads with irrelevant or misleading images could be flagged instead of silently polluting the training set."
+  },
+  {
+    "objectID": "projects/used-cars-kaggle.html#modeling",
+    "href": "projects/used-cars-kaggle.html#modeling",
+    "title": "Kaggle Competition: Used-Car Sale-in-30-Days Prediction",
+    "section": "Modeling",
+    "text": "Modeling\nThe final prediction was produced by a blend of CatBoost and logistic regression: the gradient-boosted trees capture the non-linear interactions between the engineered features, while the linear model stays stable on the high-dimensional TF-IDF-derived representation, and combining them reduced the weaknesses of each one alone."
+  },
+  {
+    "objectID": "projects/used-cars-kaggle.html#code",
+    "href": "projects/used-cars-kaggle.html#code",
+    "title": "Kaggle Competition: Used-Car Sale-in-30-Days Prediction",
+    "section": "Code",
+    "text": "Code\nThis competition predates the rest of the repository setup, so the code is not public yet. Details are available on request."
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies-explained.html",
+    "href": "projects/road-traffic-anomalies-explained.html",
+    "title": "Road Traffic Anomalies: How It Works",
+    "section": "",
+    "text": "← Back to the project"
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies-explained.html#what-anomaly-detection-means-here",
+    "href": "projects/road-traffic-anomalies-explained.html#what-anomaly-detection-means-here",
+    "title": "Road Traffic Anomalies: How It Works",
+    "section": "What anomaly detection means here",
+    "text": "What anomaly detection means here\nThe data comes from radar sensors installed along a freeway in Nashville, Tennessee. Every few minutes, each sensor records, for each of the four lanes, the average speed, the vehicle volume and the occupancy rate, and each observation carries the position on the freeway and the time. The job is to catch the moments when traffic stops behaving normally: a sudden speed drop, an abnormal congestion, an accident.\nThe interesting twist is that the models are trained as if they had no labels. This is unsupervised anomaly detection: instead of learning “what an accident looks like” from labeled examples, each model first learns a portrait of normal traffic, then scores how violently each new observation deviates from that portrait. Why bother, when accident labels exist in this dataset? Because the truly valuable anomalies are the ones nobody has seen yet: the portrait-of-normal approach catches “this pattern has never looked like this before”, not just “this looks like past accidents”. The labels are kept aside, used only at evaluation time to check whether the alerts coincide with real incidents."
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies-explained.html#three-ways-to-be-different",
+    "href": "projects/road-traffic-anomalies-explained.html#three-ways-to-be-different",
+    "title": "Road Traffic Anomalies: How It Works",
+    "section": "Three ways to be different",
+    "text": "Three ways to be different\nAll three methods output an anomaly score, a number that grows with abnormality. They differ in how they build their notion of normal, and that difference decided the whole comparison.\nIsolation Forest: different points are easy to cut off. The method builds many random trees, each one repeatedly cutting the data at a random feature and a random threshold, like slicing a crowd of people by height, then salary, then age, at random. A typical traffic observation lives in a dense crowd, so it takes many cuts to be alone in a slice. An anomaly, far from everyone, is alone after very few cuts, so its tree path is short. The score turns that intuition into a formula, comparing the average path length \\(E[h(x)]\\) to its expectation \\(c(n)\\) for a sample of size \\(n\\):\n\\[s(x, n) \\;=\\; 2^{-E[h(x)]\\,/\\,c(n)}, \\qquad c(n) = 2H(n-1) + \\frac{2(n-1)}{n}\\]\nwhere \\(H(i)\\) is the harmonic number, close to \\(\\ln i\\). The score behaves nicely: a very typical point (long path) lands near 0.5, a very isolated one near 1. With \\(n = 256\\) training points, for instance, an observation isolated after about 8 cuts scores around 0.68, while one needing only about 4 cuts scores around 0.82: the score rises steeply as the path shrinks. The implementation used 200 trees, max_samples = 16384, and the standard contamination knob set to 0.1, a choice explained in the results section below.\nOne-Class SVM: draw a fence around normal in an enlarged space. This method solves the opposite problem: it fits one smooth boundary that encloses as much of the normal data as possible, so that anything outside the fence is anomalous. The clever part is the kernel trick: the data, which is not separable by any nice surface in its original space, is implicitly mapped into a much larger feature space where a simple hyperplane can work. In the report’s notation, the Gaussian (RBF) kernel reads\n\\[k(x, y) \\;=\\; \\exp\\left(-\\frac{\\lVert x - y \\rVert^2}{2\\sigma^2}\\right)\\]\nand, after solving the dual optimization problem, the decision function is\n\\[f(x) \\;=\\; \\operatorname{sign}\\left(\\sum_{i=1}^{n} \\alpha_i\\, k(x_i, x) - \\rho\\right)\\]\nwith the threshold \\(\\rho\\) computed from any support vector \\(x_s\\) such that \\(0 &lt; \\alpha_s &lt; \\frac{1}{\\nu n}\\). An observation is flagged when \\(f(x) &lt; 0\\), meaning it falls outside the fence. The parameter \\(\\nu\\) has a guarantee attached (the \\(\\nu\\)-property): at most a fraction \\(\\nu\\) of the training points lie outside the fence, and at least a fraction \\(\\nu\\) of them are the vectors that hold the fence up. On this dataset the reality was harsher: the full kernel version was too slow at this scale, so the implementation used a linear kernel with \\(\\nu = 0.01\\), and the report documents the consequence in the results section.\nAutoencoder: normal traffic reconstructs well, anomalies do not. An autoencoder is a small neural network trained to do one thing: take its input, squeeze it through a narrow bottleneck, and rebuild the input from that compressed version. With the encoder \\(e_{\\theta}\\), the bottleneck code \\(z\\) and the decoder \\(d_{\\phi}\\):\n\\[z = e_{\\theta}(x), \\qquad \\hat{x} = d_{\\phi}(z), \\qquad \\min_{\\theta, \\phi}\\; \\sum_i \\lVert x_i - \\hat{x}_i \\rVert^2\\]\nTrained on mostly normal data, it becomes an expert at reconstructing normal patterns. At test time the anomaly score is simply \\(s(x) = \\lVert x - \\hat{x} \\rVert^2\\), the reconstruction error: the network rebuilds what it has seen well, and anomalies, which it has not, come back badly rebuilt. The intuition matches the final outcome: congestion dynamics are non-linear temporal patterns, exactly the kind of structure a bottleneck can memorize but that random cuts (Isolation Forest) or a kernel fence (One-Class SVM) struggle to capture. The project’s architecture was [64, 32, 32, 64] (the input is squeezed to 32 numbers at the narrowest point), trained 20 epochs at batch size 256."
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies-explained.html#the-pipeline-in-practice",
+    "href": "projects/road-traffic-anomalies-explained.html#the-pipeline-in-practice",
+    "title": "Road Traffic Anomalies: How It Works",
+    "section": "The pipeline in practice",
+    "text": "The pipeline in practice\nThe real preprocessing from the project notebook, which turns raw sensor rows into model-ready features:\ndata[\"hour\"] = data.index.hour\ndata[\"dayofweek\"] = data.index.dayofweek\ndata[\"is_weekend\"] = (data[\"dayofweek\"] &gt;= 5).astype(int)\ndata[\"is_rush_hour\"] = (\n    data[\"hour\"].isin([11, 12, 13, 14])\n).astype(int)\n\ndata[\"speed_diff_12\"] = (\n    data[\"lane1_speed\"] - data[\"lane2_speed\"]\n)\n# ... speed_diff_23, speed_diff_34, occ_ratio_12/23/34 ...\n\nfor i in range(4):\n    data[f\"congestion_{i+1}\"] = (data[f\"lane{i+1}_speed\"] &lt; 40) & (data[f\"lane{i+1}_occ\"] &gt; 20).astype(int)\nEach family answers a question a traffic engineer would ask. The temporal features (hour, day of week, weekend, rush hour) give the model the context: 30 km/h at 8 a.m. in the city is ordinary, the same speed at 3 a.m. is suspicious. The inter-lane contrasts (speed_diff_12 and friends) are the sharpest incident signal available: in normal traffic, adjacent lanes move at similar speeds, and a crash in one lane makes that lane crawl while the next stays fluid, so a large gap is worth flagging. The occupancy ratios and the congestion flags (speed below 40 with occupancy above 20) encode the classic traffic-engineering signature of a jam. Features were then standardized (StandardScaler, fitted on train only) so that features measured in km/h and features measured in ratios become comparable for the distance-based and neural models.\nOne more decision matters as much as the models: the split. The train_test_split(..., test_size=0.2, shuffle=False) keeps data in chronological order, training on the past and evaluating on the future. A shuffled split would let the models peek at the future through nearly identical adjacent rows, inflating the scores; the temporal split answers the real operational question, “how will this detector behave tomorrow?”.\nThe evaluation itself is event-based rather than row-based. The notebook’s function detects the onset of each alarm or accident:\ndef get_event_start_times(series):\n    \"\"\"\n    retourne la liste des temps de début d'événement\n    \"\"\"\n    series = series.astype(int)\n\n    starts = (\n        (series == 1) &\n        (series.shift(1, fill_value=0) == 0)\n    )\n\n    return series.index[starts]\nA sequence of flags 0, 0, 1, 1, 1, 0 is one event starting at the third step, not three events; the shift(1) comparison keeps only the transitions from 0 to 1. Each predicted event is then matched against each true incident inside a \\(\\pm 15\\)-minute window. A worked timeline makes it concrete: if an accident is officially recorded at 08:12 and a model raises alarms at 08:14, 08:15 and 08:16, that burst collapses into one event at 08:14, which falls inside the window, so the incident counts as detected with a reporting delay of +2 minutes. A model that fires at 08:10 gets a delay of -2 minutes, and for road operations alerting two minutes early is worth as much as alerting on time, which is why the project reports mean delays that are slightly negative."
+  },
+  {
+    "objectID": "projects/road-traffic-anomalies-explained.html#what-the-numbers-said",
+    "href": "projects/road-traffic-anomalies-explained.html#what-the-numbers-said",
+    "title": "Road Traffic Anomalies: How It Works",
+    "section": "What the numbers said",
+    "text": "What the numbers said\nThe contamination was fixed at 0.1, a deliberate choice: in road safety missing a real accident costs far more than a handful of false alarms, so the tolerance for outliers is set high on purpose. With that setting, the autoencoder detected 77% of the accidents (23% missed) with a mean detection 7.97 minutes before the official report; Isolation Forest detected only 32% of incidents (mean delay -7.54 minutes); and the One-Class SVM failed to identify any anomaly at all.\nThe report is candid about why each model landed where it did. The SVM’s failure is mainly a scale problem: the kernel version was too slow for the volume of data, the forced simplifications (linear kernel, \\(\\nu = 0.01\\)) left the separating hyperplane unable to capture the complexity of traffic dynamics, and the fence ended up inoperative. The autoencoder’s success matches the theory: the patterns that make an incident are non-linear spatio-temporal relations between lanes, exactly what a bottleneck learns to encode. The project closes honestly on its limits: hyperparameters were chosen heuristically rather than by grid search, and compute was modest, so deeper architectures and GPU training are the documented next step.\n← Back to the project"
+  },
+  {
+    "objectID": "projects/airline-satisfaction-explained.html",
+    "href": "projects/airline-satisfaction-explained.html",
+    "title": "Airline Passenger Satisfaction: How It Works",
+    "section": "",
+    "text": "← Back to the project"
+  },
+  {
+    "objectID": "projects/airline-satisfaction-explained.html#what-this-project-actually-is",
+    "href": "projects/airline-satisfaction-explained.html#what-this-project-actually-is",
+    "title": "Airline Passenger Satisfaction: How It Works",
+    "section": "What this project actually is",
+    "text": "What this project actually is\nThe whole project produces two things that live on disk: a trained model, saved as a single file, and a small web program that loads that file and answers questions over the network. A client (a mobile app, another script, a browser page) sends the description of one passenger as JSON, a plain-text format that looks like {\"Class\": \"Business\", \"Age\": 34, ...}, and the program answers with one label: satisfied or neutral or dissatisfied.\nThat kind of program is called an API: it is a service that other software can call, the way a restaurant counter takes orders. The address the client calls is an endpoint; here there is exactly one, POST /prediction, so there is one door into the system and everything else is plumbing: checking the order, computing the answer, returning it.\nEvery design decision in the repository serves that one movement: move a probability learned in a training notebook to a live endpoint, without ever letting a malformed request touch the model."
+  },
+  {
+    "objectID": "projects/airline-satisfaction-explained.html#the-model-logistic-regression",
+    "href": "projects/airline-satisfaction-explained.html#the-model-logistic-regression",
+    "title": "Airline Passenger Satisfaction: How It Works",
+    "section": "The model: logistic regression",
+    "text": "The model: logistic regression\nThe model used for training is logistic regression, one of the oldest and most interpretable classifiers in statistics. It works in two steps. First it computes a linear score: every feature (age, flight distance, wifi rating, and so on) gets a weight, and the score is the weighted sum \\(w^{\\top}x + b\\). A high score means the passenger looks satisfied; a low score means they do not. Second, the score is squashed into a probability by the logistic function:\n\\[\\hat{p} \\;=\\; \\sigma(w^{\\top}x + b), \\qquad \\sigma(z) = \\frac{1}{1+e^{-z}} \\in (0,1)\\]\nThe sigmoid \\(\\sigma\\) maps any number into the interval \\((0, 1)\\), so \\(\\hat{p}\\) can honestly be read as “the model believes there is a 73% chance this passenger is satisfied”. Training chooses the weights by minimizing the binary cross-entropy, a loss that heavily punishes confident wrong answers:\n\\[\\mathcal{L} \\;=\\; -\\frac{1}{n}\\sum_{i=1}^{n} \\left[y_i \\ln \\hat{p}_i + (1-y_i)\\ln(1-\\hat{p}_i)\\right]\\]\nIn words: if the truth is \\(y_i = 1\\) (satisfied) and the model answers \\(\\hat{p}_i\\) close to 0, the term \\(-\\ln \\hat{p}_i\\) explodes, so the weights move hard in the right direction. The final decision rule is a threshold on the probability: the passenger is declared satisfied exactly when \\(\\hat{p} \\geq 0.5\\). The threshold itself is a business choice: moving it to 0.7 would make the model declare fewer people satisfied but be more sure about each one, trading recall for precision."
+  },
+  {
+    "objectID": "projects/airline-satisfaction-explained.html#judging-a-classifier-the-four-counts",
+    "href": "projects/airline-satisfaction-explained.html#judging-a-classifier-the-four-counts",
+    "title": "Airline Passenger Satisfaction: How It Works",
+    "section": "Judging a classifier: the four counts",
+    "text": "Judging a classifier: the four counts\nEvery classification metric comes from four numbers. Imagine 200 passengers in a test set: TP (true positives) are the 90 satisfied passengers the model correctly flags, FP (false positives) are the 10 dissatisfied ones it wrongly flags as satisfied, FN (false negatives) are the 20 satisfied ones it misses, and TN (true negatives) are the 80 dissatisfied ones it correctly leaves alone. From those:\n\\[\n\\begin{aligned}\n\\mathrm{accuracy} &= \\frac{TP + TN}{n} = \\frac{170}{200} = 0.85, & \\mathrm{precision} &= \\frac{TP}{TP + FP} = \\frac{90}{100} = 0.90 \\\\[6pt]\n\\mathrm{recall} &= \\frac{TP}{TP + FN} = \\frac{90}{110} \\approx 0.82, & F_1 &= \\frac{2\\,\\mathrm{precision}\\cdot\\mathrm{recall}}{\\mathrm{precision}+\\mathrm{recall}} \\approx 0.86\n\\end{aligned}\n\\]\nAccuracy answers “how often is the model right overall”, precision answers “when the model says satisfied, how often is it right”, and recall answers “of all the truly satisfied passengers, how many did we catch”. With unbalanced classes accuracy flatters a model that always predicts the majority class; precision and recall do not, which is why both are looked at in this project."
+  },
+  {
+    "objectID": "projects/airline-satisfaction-explained.html#the-contract-pydantic-at-the-door",
+    "href": "projects/airline-satisfaction-explained.html#the-contract-pydantic-at-the-door",
+    "title": "Airline Passenger Satisfaction: How It Works",
+    "section": "The contract: Pydantic at the door",
+    "text": "The contract: Pydantic at the door\nBefore any computation, the request body must pass a schema. The real schema lives in app/schema.py: it types every field, accepts the raw Kaggle column names through aliases, and bounds every rating between 1 and 5:\nclass Observation(BaseModel):\n    model_config = ConfigDict(populate_by_name=True)\n\n    id: int\n    Gender: str\n    Customer_Type: str = Field(alias=\"Customer Type\")\n    Age: int\n    Type_of_Travel: str = Field(alias=\"Type of Travel\")\n    Class: str\n    Flight_Distance: int = Field(alias=\"Flight Distance\")\n\n    # For the rating columns, we combine the alias with the Annotated validation\n    Inflight_wifi_service: Annotated[int, Field(ge=1, le=5, alias=\"Inflight wifi service\")]\n    # ... every other rating is 1-to-5 bounded the same way\n\nclass Prediction(BaseModel):\n    prediction: Literal[\"satisfied\", \"neutral or dissatisfied\"]\nThree things happen here, and each one removes a classic production bug. The alias means the client can send \"Customer Type\" exactly as the dataset spells it, while the code keeps the clean Python name Customer_Type. The Annotated[int, Field(ge=1, le=5, ...)] pattern means a wifi rating of 7 or 0 is not merely strange, it is rejected: Pydantic answers HTTP 422 with a precise error message before the model is ever called. Finally Prediction uses Literal, a type that allows only those two exact strings, so the API can never answer with a typo like \"satisfied \" or \"SATISFIED\"."
+  },
+  {
+    "objectID": "projects/airline-satisfaction-explained.html#the-server-the-real-appmain.py",
+    "href": "projects/airline-satisfaction-explained.html#the-server-the-real-appmain.py",
+    "title": "Airline Passenger Satisfaction: How It Works",
+    "section": "The server: the real app/main.py",
+    "text": "The server: the real app/main.py\nThe serving file of the repository, in full:\nimport joblib\nimport pandas as pd\nfrom fastapi import FastAPI\nfrom app.schema import Observation, Prediction\n\napp = FastAPI()\n\nmodel_path = \"models/airline_pipeline.joblib\"\npipeline = joblib.load(model_path)\n\n@app.post(\"/prediction\", response_model=Prediction)\nasync def predict(data: Observation):\n\n    X = pd.DataFrame([data.model_dump(by_alias=True)])\n\n    prediction_num = pipeline.predict(X)[0]\n\n    prediction_text = \"satisfied\" if prediction_num == 1 else \"neutral or dissatisfied\"\n\n    return {\"prediction\": prediction_text}\nReading it in order: the file the API loads is a pipeline, a scikit-learn object that packages the preprocessing steps and the trained classifier into one artifact, serialized to disk with joblib (a library that saves Python objects as bytes and reloads them later). Loading happens once at startup, not once per request. The decorator @app.post(\"/prediction\", response_model=Prediction) registers the function as the endpoint and tells FastAPI to validate in both directions: the input against Observation, the output against Prediction. Inside the function, data.model_dump(by_alias=True) turns the validated object back into a dictionary with the original column names, the one-row dictionary becomes a one-row DataFrame, pipeline.predict returns 0 or 1, and the mapping turns it into the final text.\nSo one request travels this path: the client sends JSON; Pydantic validates types, aliases and bounds (a violation dies here with a 422 and the model never runs); the row is built; the pipeline preprocesses and predicts; the label is mapped to text; FastAPI serializes the {\"prediction\": ...} dictionary; the client gets an answer. Everything else in the repository just packages this: Docker freezes the whole environment into an image so the service runs identically anywhere, uv installs the dependencies fast and reproducibly, and the Swagger UI at /docs is a web page generated from the schema where anyone can try the endpoint from a browser without writing a client.\n← Back to the project"
+  },
+  {
+    "objectID": "projects/spam-classification.html",
+    "href": "projects/spam-classification.html",
+    "title": "Spam / Non-Spam SMS Classification",
+    "section": "",
+    "text": "← All projects\nView on GitHub"
+  },
+  {
+    "objectID": "projects/spam-classification.html#the-project",
+    "href": "projects/spam-classification.html#the-project",
+    "title": "Spam / Non-Spam SMS Classification",
+    "section": "The project",
+    "text": "The project\nA team project for the multivariate statistics course at INSEA (November 2025). The data is a collection of SMS messages pre-split into train and test sets with their spam / non-spam labels. The point of the project is not just to classify: it is to show how much the representation of a text matters, by running the same kind of classifier over three successive generations of text embeddings: sparse word counts, dense word2vec vectors, and contextual BERT embeddings."
+  },
+  {
+    "objectID": "projects/spam-classification.html#three-generations-of-representations",
+    "href": "projects/spam-classification.html#three-generations-of-representations",
+    "title": "Spam / Non-Spam SMS Classification",
+    "section": "Three generations of representations",
+    "text": "Three generations of representations\nBag of words. CountVectorizer turns each SMS into a vector of word counts, and a multinomial naive Bayes classifier is fitted on top, first with scikit-learn, then re-implemented from scratch in NumPy (prior, word counts per class, Laplace smoothing, log-domain decision). Both give exactly the same scores, which is the best way to check an implementation.\nWord embeddings. Each SMS is embedded as the mean of the word2vec (Google News, 300 dimensions) vectors of its words, and linear models (logistic regression, SVM, LDA, QDA) are compared on those dense vectors.\nTransformers. Finally the SMS are embedded with bert-base-uncased: tokenization with padding and attention masks, then mean pooling of the last hidden state; the same classifiers, on contextual embeddings."
+  },
+  {
+    "objectID": "projects/spam-classification.html#results",
+    "href": "projects/spam-classification.html#results",
+    "title": "Spam / Non-Spam SMS Classification",
+    "section": "Results",
+    "text": "Results\nThe representation is the lever. Naive Bayes on word counts reaches 98.1% accuracy / 89.0% recall on the test set, already strong. Word2vec mean embeddings bring the accuracy down to about 95% (recall 0.70 to 0.79): averaging static vectors blurs exactly the word-order signal spam depends on. BERT embeddings push the best model, logistic regression, to 99.3% accuracy / 95.7% recall, the best scores of the project.\nThe notebook also goes beyond classification: PCA and t-SNE visualizations of the three representations, a data-drift study (t-tests on principal axes plus a classifier trained to recognize the origin of samples, and no drift was detected between train and test), and an unsupervised GMM clustering of the BERT embeddings (best adjusted Rand index of about 0.51 with three components, selected also by likelihood-ratio tests)."
+  },
+  {
+    "objectID": "projects/spam-classification.html#stack",
+    "href": "projects/spam-classification.html#stack",
+    "title": "Spam / Non-Spam SMS Classification",
+    "section": "Stack",
+    "text": "Stack\nPython, scikit-learn, NumPy, Pandas, Gensim, Hugging Face Transformers, PyTorch, Matplotlib, Git.\n\n  Explain More"
+  },
+  {
+    "objectID": "projects/sunspots-time-series-explained.html",
+    "href": "projects/sunspots-time-series-explained.html",
+    "title": "Sunspot Forecasting: How It Works",
+    "section": "",
+    "text": "← Back to the project"
+  },
+  {
+    "objectID": "projects/sunspots-time-series-explained.html#what-a-time-series-demands",
+    "href": "projects/sunspots-time-series-explained.html#what-a-time-series-demands",
+    "title": "Sunspot Forecasting: How It Works",
+    "section": "What a time series demands",
+    "text": "What a time series demands\nOrdinary machine learning treats rows as exchangeable: shuffle the table and nothing changes. A time series refuses that. The rows are ordered by time, adjacent observations are strongly related, and the statistical tools assume a property called stationarity: the series should have the same average level, the same spread and the same kind of behavior across the whole period. Real series almost never satisfy that out of the box, and solar activity is no exception: it cycles roughly every 11 years, the cycles do not have equal amplitudes, and a few historical peaks are extreme.\nThe Box-Jenkins workflow is the checklist that fixes each of those problems in a specific order, and every step below removes one reason the final ARIMA model could be wrong. The project applied it end to end, and the report shows each step in real code, quoted here."
+  },
+  {
+    "objectID": "projects/sunspots-time-series-explained.html#step-1-see-the-data-flag-the-outliers",
+    "href": "projects/sunspots-time-series-explained.html#step-1-see-the-data-flag-the-outliers",
+    "title": "Sunspot Forecasting: How It Works",
+    "section": "Step 1: see the data, flag the outliers",
+    "text": "Step 1: see the data, flag the outliers\nThe data is the SILSO yearly sunspot series, 325 annual observations. The real import already handles two data quirks: the csv uses semicolons, and the value -1 encodes a missing measurement:\nimport numpy as np\nimport pandas as pd\nfrom statsmodels.tsa.arima.model import ARIMA\nfrom statsmodels.tsa.stattools import adfuller\nfrom scipy.stats import bartlett\n\ndata = pd.read_csv(\n    \"SN_y_tot_V2.0.csv\",\n    sep=\";\",\n    na_values=[-1, -1.0]\n)\ndf = data.loc[:, [\"Year\", \"Yearly_mean_total_sunspot_number\"]]\nA first descriptive pass (boxplot, df.describe()) reveals two things: the distribution is right-skewed, with most years between the first quartile \\(Q_1 = 24.7\\) and the third quartile \\(Q_3 = 116.3\\), and a few years of extreme activity sit far above the pack. The interquartile rule formalizes “far above”: anything beyond one and a half interquartile ranges above the third quartile is an outlier. In code:\nQ1 = float(df[\"Yearly_mean_total_sunspot_number\"].quantile(0.25))\nQ3 = float(df[\"Yearly_mean_total_sunspot_number\"].quantile(0.75))\nEIQ = Q3 - Q1\nvaleurs_aberrantes = df[df[\"Yearly_mean_total_sunspot_number\"] &gt; Q3 + 1.5*EIQ]\nThe threshold lands at \\(Q_3 + 1.5 \\times \\mathrm{EIQ} = 253.7\\), and exactly three historical years exceed it. Flagging them matters twice: they are real (documented strong maxima), so they are kept rather than deleted, but knowing they exist explains why the series needs a variance-stabilizing transformation next."
+  },
+  {
+    "objectID": "projects/sunspots-time-series-explained.html#step-2-stabilize-the-spread-with-a-square-root",
+    "href": "projects/sunspots-time-series-explained.html#step-2-stabilize-the-spread-with-a-square-root",
+    "title": "Sunspot Forecasting: How It Works",
+    "section": "Step 2: stabilize the spread with a square root",
+    "text": "Step 2: stabilize the spread with a square root\nIn the sunspot series, high-activity years are not only higher, they are wilder: the spread of fluctuations grows with the level of the series. An ARIMA model assumes constant variance, so the level-dependent spread must be tamed before anything else. The classic fix is to model the square root of the data instead of the data itself:\n\\[g(y_t) \\;=\\; \\sqrt{y_t}\\]\nThe square root compresses large values much more than small ones (the difference between 100 and 200 shrinks to the difference between 10 and 14.1), which flattens exactly the wildness of the strong maxima. But the project does not take the transformation on faith: it tests it. The Bartlett test checks whether the variance is the same across the whole series by comparing several chronological segments; a large p-value means the segments are statistically compatible with equal variance. The real code splits the transformed training series into five segments and runs the test for both candidate transformations:\nstat_bartlett1, p_value_bartlett1 = bartlett(log_group1, log_group2,\n                                             log_group3, log_group4,\n                                             log_group5)\nstat_bartlett2, p_value_bartlett2 = bartlett(sqrt_group1, sqrt_group2,\n                                             sqrt_group3, sqrt_group4,\n                                             sqrt_group5)\nThe printed p-values are 0.548 for the square root and 0.246 for the log: both transformations are compatible with stable variance, and the square root is retained for the modeling."
+  },
+  {
+    "objectID": "projects/sunspots-time-series-explained.html#step-3-make-the-level-stable-then-prove-it",
+    "href": "projects/sunspots-time-series-explained.html#step-3-make-the-level-stable-then-prove-it",
+    "title": "Sunspot Forecasting: How It Works",
+    "section": "Step 3: make the level stable, then prove it",
+    "text": "Step 3: make the level stable, then prove it\nStationarity also concerns the level: a series that wanders upward or drifts has no fixed average, and ARIMA needs one. The tool for the level is differencing: instead of modeling the value of year \\(t\\), model the change from year \\(t-1\\) to year \\(t\\). The backshift operator \\(B\\) turns “one step ago” into arithmetic, and the differenced series is\n\\[y'_t \\;=\\; (1 - B)\\,y_t \\;=\\; y_t - y_{t-1}\\]\nIf \\(d\\) rounds of differencing are needed to reach stationarity, the series is called integrated of order \\(d\\); here one round suffices, so \\(d = 1\\). That \\(d\\) is not a guess either: the augmented Dickey-Fuller test decides it. The test regresses the change on the level,\n\\[\\Delta y_t \\;=\\; \\alpha + \\beta t + \\gamma y_{t-1} + \\sum_{i=1}^{k}\\delta_i\\,\\Delta y_{t-i} + \\varepsilon_t\\]\nand asks about the coefficient \\(\\gamma\\). The intuition: if the series has a “home level” it is pulled back to, then \\(\\gamma\\) must be negative (a year above the level tends to be followed by a drop, and vice versa). If \\(\\gamma\\) is statistically zero, the series has no home level, it drifts freely, which is the unit root hypothesis; a small p-value rejects the unit root and certifies the differenced series as stationary. That certificate is what licenses the ARIMA machinery that follows."
+  },
+  {
+    "objectID": "projects/sunspots-time-series-explained.html#step-4-pick-p-and-q-with-a-real-selection-race",
+    "href": "projects/sunspots-time-series-explained.html#step-4-pick-p-and-q-with-a-real-selection-race",
+    "title": "Sunspot Forecasting: How It Works",
+    "section": "Step 4: pick p and q with a real selection race",
+    "text": "Step 4: pick p and q with a real selection race\nWith \\(d = 1\\) settled, the model to fit is the ARIMA family, whose letters answer three questions: how many past values to remember (\\(p\\), the autoregressive order), how many rounds of differencing were applied (\\(d\\)), and how many past shocks to remember (\\(q\\), the moving-average order). The equation of the differenced series:\n\\[y'_t \\;=\\; c + \\sum_{i=1}^{p}\\phi_i\\,y'_{t-i} \\;+\\; \\varepsilon_t \\;+\\; \\sum_{j=1}^{q}\\theta_j\\,\\varepsilon_{t-j}\\]\nThe autocorrelation functions (ACF and PACF) give a first idea of the plausible orders, but the project goes further and runs an honest race: a grid search over \\(p \\leq 7\\) and \\(q \\leq 5\\), where every candidate must pass two gates before it may compete. The real code, verbatim excerpt:\nmodel = ARIMA(sqrt_df_train, order=(p, 1, q))\nresults = model.fit()\n# 2. Vérification de la convergence\nif not results.mle_retvals['converged']:\n    continue\np_values = results.pvalues\nnon_significant = False\nfor coeff, p_value in p_values.items() :\n    if coeff != 'const' and p_value &gt; 0.05:  # Ignorer le terme constant\n        non_significant = True\n        break\nif non_significant : continue\n\ncurrent_bic = results.bic\nif current_bic &lt; bic_min :  # choisir le bic minimal\n    bic_min = current_bic\n    p_retenue, q_retenue = p, q\nThe first gate is numerical: a candidate whose optimization did not converge is unreliable and is dropped. The second gate is statistical: every coefficient except the constant must be significant (p-value at most 0.05), otherwise the model carries dead weight, and complexity without evidence is exactly what the selection is supposed to punish. Among the survivors the winner is the model minimizing the information criterion, where \\(k\\) is the number of parameters and \\(\\hat{L}\\) the maximized likelihood:\n\\[\\mathrm{AIC} \\;=\\; 2k - 2\\ln\\hat{L}, \\qquad \\mathrm{BIC} \\;=\\; k\\ln n - 2\\ln\\hat{L}\\]\nBoth reward fit and punish complexity; BIC’s penalty grows with the sample size, so it is the stricter judge, and the two criteria together select the finalists. The race produced ARIMA(2,1,2) and ARIMA(2,1,3), and ARIMA(2,1,3) won (AIC 1086.70, BIC 1109.10 on the 310-point training sample). How clear was the victory? The \\(\\Delta\\)BIC scale of Kass and Raftery turns a criterion difference into plain words: 2 to 6 is positive evidence, above 10 is very strong."
+  },
+  {
+    "objectID": "projects/sunspots-time-series-explained.html#step-5-interrogate-the-residuals",
+    "href": "projects/sunspots-time-series-explained.html#step-5-interrogate-the-residuals",
+    "title": "Sunspot Forecasting: How It Works",
+    "section": "Step 5: interrogate the residuals",
+    "text": "Step 5: interrogate the residuals\nA well-fitted ARIMA model should leave nothing behind: what remains after removing the model’s explanation, the residuals, should be indistinguishable from white noise, the pure unpredictability. The Ljung-Box test formalizes that check. It sums the squared sample autocorrelations \\(\\hat{\\rho}_k\\) of the residuals over the first \\(h\\) lags,\n\\[Q \\;=\\; n(n+2)\\sum_{k=1}^{h}\\frac{\\hat{\\rho}_k^2}{n - k} \\;\\sim\\; \\chi^2_{h-p-q}\\]\nand compares the result to a chi-squared distribution with \\(h - p - q\\) degrees of freedom (the \\(p\\) and \\(q\\) fitted parameters are deducted). A large p-value means no autocorrelation survived: nothing systematic is left unexplained, and the model can be trusted for forecasting."
+  },
+  {
+    "objectID": "projects/sunspots-time-series-explained.html#step-6-measure-the-forecasts-then-make-them",
+    "href": "projects/sunspots-time-series-explained.html#step-6-measure-the-forecasts-then-make-them",
+    "title": "Sunspot Forecasting: How It Works",
+    "section": "Step 6: measure the forecasts, then make them",
+    "text": "Step 6: measure the forecasts, then make them\nForecast quality is summarized by the mean absolute percentage error, which reads naturally: on average, how far is the forecast from the truth, in percent of the truth?\n\\[\\mathrm{MAPE} \\;=\\; \\frac{100}{n}\\sum_{t=1}^{n}\\left|\\frac{y_t - \\hat{y}_t}{y_t}\\right|\\]\nOn the test sample the project’s model reaches a MAPE of 11.7%: forecasts land within about 12% of reality on average, strong for a series with an 11-year cycle of unequal amplitudes.\nThe final five-year forecast is produced on the square-root scale and brought back to sunspot counts. The real code also shows a detail that matters: the confidence interval is clipped at zero before being squared back, because a sunspot count cannot be negative and squaring a negative bound would otherwise produce a nonsense lower bound:\nforecast = results.get_forecast(steps=5)\nconf_int = forecast.conf_int()\nconf_int[\"lower Yearly_mean_total_sunspot_number\"] = np.maximum(\n    conf_int[\"lower Yearly_mean_total_sunspot_number\"], 0)\nintervalle_confiance = np.square(conf_int)  # pour les vrais valeurs\nThe resulting point forecasts, as printed by the notebook:\n\n\n\nYear\nPredicted sunspot number\n\n\n\n\n2025\n133.55\n\n\n2026\n87.31\n\n\n2027\n44.98\n\n\n2028\n20.05\n\n\n2029\n10.96\n\n\n\nThe trajectory declines smoothly along the descending phase of the solar cycle, with the widest uncertainty on the far years, exactly as an honest forecast should.\n← Back to the project"
+  }
+]

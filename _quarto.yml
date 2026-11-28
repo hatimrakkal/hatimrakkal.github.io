@@ -1,5 +1,6 @@
 project:
   type: website
+  output-dir: docs
 
 # ---------------------------------------------------------------------------
 # TODO-DEPLOY: once your site is online, uncomment and set the real URL so

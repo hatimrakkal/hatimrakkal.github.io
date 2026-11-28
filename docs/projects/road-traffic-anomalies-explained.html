@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.487">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="The anomaly-detection project explained for everyone: how Isolation Forest, One-Class SVM and the autoencoder each hunt for incidents, and why the deep model won.">
+
+<title>Hatim Rakkal - Road Traffic Anomalies: How It Works</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/quarto.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- Quarto's dark-mode toggle switches stylesheets via rel attributes, but the
+     Bootswatch CSS (united.css) needs data-bs-theme on <html> to switch palettes.
+     This tiny script keeps the attribute in sync with the active stylesheet. -->
+<script>
+  (function () {
+    const root = document.documentElement;
+    const sync = () => {
+      let dark = false;
+      document.querySelectorAll("link#quarto-bootstrap").forEach((s) => {
+        if (s.classList.contains("quarto-color-alternate") && s.rel !== "disabled-stylesheet") {
+          dark = true;
+        }
+      });
+      root.setAttribute("data-bs-theme", dark ? "dark" : "light");
+    };
+    new MutationObserver(sync).observe(root, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["rel"],
+    });
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", sync);
+    } else {
+      sync();
+    }
+  })();
+</script>
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<link rel="stylesheet" href="../united.css">
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-fixed fullcontent">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Hatim Rakkal</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../about.html"> 
+<span class="menu-text">Experience &amp; Education</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/hatimrakkal"> <i class="bi bi-github" role="img" aria-label="GitHub profile">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/hatim-rakkal"> <i class="bi bi-linkedin" role="img" aria-label="LinkedIn profile">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+          <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Road Traffic Anomalies: How It Works</h1>
+</div>
+
+<div>
+  <div class="description">
+    The anomaly-detection project explained for everyone: how Isolation Forest, One-Class SVM and the autoencoder each hunt for incidents, and why the deep model won.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="../projects/road-traffic-anomalies.html">← Back to the project</a></p>
+<section id="what-anomaly-detection-means-here" class="level2">
+<h2 class="anchored" data-anchor-id="what-anomaly-detection-means-here">What anomaly detection means here</h2>
+<p>The data comes from radar sensors installed along a freeway in Nashville, Tennessee. Every few minutes, each sensor records, for each of the four lanes, the average speed, the vehicle volume and the occupancy rate, and each observation carries the position on the freeway and the time. The job is to catch the moments when traffic stops behaving normally: a sudden speed drop, an abnormal congestion, an accident.</p>
+<p>The interesting twist is that the models are trained as if they had no labels. This is <strong>unsupervised anomaly detection</strong>: instead of learning “what an accident looks like” from labeled examples, each model first learns a portrait of <em>normal</em> traffic, then scores how violently each new observation deviates from that portrait. Why bother, when accident labels exist in this dataset? Because the truly valuable anomalies are the ones nobody has seen yet: the portrait-of-normal approach catches “this pattern has never looked like this before”, not just “this looks like past accidents”. The labels are kept aside, used only at evaluation time to check whether the alerts coincide with real incidents.</p>
+</section>
+<section id="three-ways-to-be-different" class="level2">
+<h2 class="anchored" data-anchor-id="three-ways-to-be-different">Three ways to be different</h2>
+<p>All three methods output an anomaly score, a number that grows with abnormality. They differ in how they build their notion of normal, and that difference decided the whole comparison.</p>
+<p><strong>Isolation Forest: different points are easy to cut off.</strong> The method builds many random trees, each one repeatedly cutting the data at a random feature and a random threshold, like slicing a crowd of people by height, then salary, then age, at random. A typical traffic observation lives in a dense crowd, so it takes many cuts to be alone in a slice. An anomaly, far from everyone, is alone after very few cuts, so its tree path is short. The score turns that intuition into a formula, comparing the average path length <span class="math inline">\(E[h(x)]\)</span> to its expectation <span class="math inline">\(c(n)\)</span> for a sample of size <span class="math inline">\(n\)</span>:</p>
+<p><span class="math display">\[s(x, n) \;=\; 2^{-E[h(x)]\,/\,c(n)}, \qquad c(n) = 2H(n-1) + \frac{2(n-1)}{n}\]</span></p>
+<p>where <span class="math inline">\(H(i)\)</span> is the harmonic number, close to <span class="math inline">\(\ln i\)</span>. The score behaves nicely: a very typical point (long path) lands near 0.5, a very isolated one near 1. With <span class="math inline">\(n = 256\)</span> training points, for instance, an observation isolated after about 8 cuts scores around 0.68, while one needing only about 4 cuts scores around 0.82: the score rises steeply as the path shrinks. The implementation used 200 trees, <code>max_samples = 16384</code>, and the standard <code>contamination</code> knob set to 0.1, a choice explained in the results section below.</p>
+<p><strong>One-Class SVM: draw a fence around normal in an enlarged space.</strong> This method solves the opposite problem: it fits one smooth boundary that encloses as much of the normal data as possible, so that anything outside the fence is anomalous. The clever part is the <strong>kernel trick</strong>: the data, which is not separable by any nice surface in its original space, is implicitly mapped into a much larger feature space where a simple hyperplane can work. In the report’s notation, the Gaussian (RBF) kernel reads</p>
+<p><span class="math display">\[k(x, y) \;=\; \exp\left(-\frac{\lVert x - y \rVert^2}{2\sigma^2}\right)\]</span></p>
+<p>and, after solving the dual optimization problem, the decision function is</p>
+<p><span class="math display">\[f(x) \;=\; \operatorname{sign}\left(\sum_{i=1}^{n} \alpha_i\, k(x_i, x) - \rho\right)\]</span></p>
+<p>with the threshold <span class="math inline">\(\rho\)</span> computed from any support vector <span class="math inline">\(x_s\)</span> such that <span class="math inline">\(0 &lt; \alpha_s &lt; \frac{1}{\nu n}\)</span>. An observation is flagged when <span class="math inline">\(f(x) &lt; 0\)</span>, meaning it falls outside the fence. The parameter <span class="math inline">\(\nu\)</span> has a guarantee attached (the <span class="math inline">\(\nu\)</span>-property): at most a fraction <span class="math inline">\(\nu\)</span> of the training points lie outside the fence, and at least a fraction <span class="math inline">\(\nu\)</span> of them are the vectors that hold the fence up. On this dataset the reality was harsher: the full kernel version was too slow at this scale, so the implementation used a linear kernel with <span class="math inline">\(\nu = 0.01\)</span>, and the report documents the consequence in the results section.</p>
+<p><strong>Autoencoder: normal traffic reconstructs well, anomalies do not.</strong> An autoencoder is a small neural network trained to do one thing: take its input, squeeze it through a narrow bottleneck, and rebuild the input from that compressed version. With the encoder <span class="math inline">\(e_{\theta}\)</span>, the bottleneck code <span class="math inline">\(z\)</span> and the decoder <span class="math inline">\(d_{\phi}\)</span>:</p>
+<p><span class="math display">\[z = e_{\theta}(x), \qquad \hat{x} = d_{\phi}(z), \qquad \min_{\theta, \phi}\; \sum_i \lVert x_i - \hat{x}_i \rVert^2\]</span></p>
+<p>Trained on mostly normal data, it becomes an expert at reconstructing normal patterns. At test time the anomaly score is simply <span class="math inline">\(s(x) = \lVert x - \hat{x} \rVert^2\)</span>, the reconstruction error: the network rebuilds what it has seen well, and anomalies, which it has not, come back badly rebuilt. The intuition matches the final outcome: congestion dynamics are non-linear temporal patterns, exactly the kind of structure a bottleneck can memorize but that random cuts (Isolation Forest) or a kernel fence (One-Class SVM) struggle to capture. The project’s architecture was <code>[64, 32, 32, 64]</code> (the input is squeezed to 32 numbers at the narrowest point), trained 20 epochs at batch size 256.</p>
+</section>
+<section id="the-pipeline-in-practice" class="level2">
+<h2 class="anchored" data-anchor-id="the-pipeline-in-practice">The pipeline in practice</h2>
+<p>The real preprocessing from the project notebook, which turns raw sensor rows into model-ready features:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>data[<span class="st">"hour"</span>] <span class="op">=</span> data.index.hour</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>data[<span class="st">"dayofweek"</span>] <span class="op">=</span> data.index.dayofweek</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>data[<span class="st">"is_weekend"</span>] <span class="op">=</span> (data[<span class="st">"dayofweek"</span>] <span class="op">&gt;=</span> <span class="dv">5</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>data[<span class="st">"is_rush_hour"</span>] <span class="op">=</span> (</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    data[<span class="st">"hour"</span>].isin([<span class="dv">11</span>, <span class="dv">12</span>, <span class="dv">13</span>, <span class="dv">14</span>])</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>).astype(<span class="bu">int</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>data[<span class="st">"speed_diff_12"</span>] <span class="op">=</span> (</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    data[<span class="st">"lane1_speed"</span>] <span class="op">-</span> data[<span class="st">"lane2_speed"</span>]</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># ... speed_diff_23, speed_diff_34, occ_ratio_12/23/34 ...</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    data[<span class="ss">f"congestion_</span><span class="sc">{</span>i<span class="op">+</span><span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> (data[<span class="ss">f"lane</span><span class="sc">{</span>i<span class="op">+</span><span class="dv">1</span><span class="sc">}</span><span class="ss">_speed"</span>] <span class="op">&lt;</span> <span class="dv">40</span>) <span class="op">&amp;</span> (data[<span class="ss">f"lane</span><span class="sc">{</span>i<span class="op">+</span><span class="dv">1</span><span class="sc">}</span><span class="ss">_occ"</span>] <span class="op">&gt;</span> <span class="dv">20</span>).astype(<span class="bu">int</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Each family answers a question a traffic engineer would ask. The temporal features (hour, day of week, weekend, rush hour) give the model the context: 30 km/h at 8 a.m. in the city is ordinary, the same speed at 3 a.m. is suspicious. The inter-lane contrasts (<code>speed_diff_12</code> and friends) are the sharpest incident signal available: in normal traffic, adjacent lanes move at similar speeds, and a crash in one lane makes that lane crawl while the next stays fluid, so a large gap is worth flagging. The occupancy ratios and the congestion flags (speed below 40 with occupancy above 20) encode the classic traffic-engineering signature of a jam. Features were then standardized (<code>StandardScaler</code>, fitted on train only) so that features measured in km/h and features measured in ratios become comparable for the distance-based and neural models.</p>
+<p>One more decision matters as much as the models: the split. The <code>train_test_split(..., test_size=0.2, shuffle=False)</code> keeps data in chronological order, training on the past and evaluating on the future. A shuffled split would let the models peek at the future through nearly identical adjacent rows, inflating the scores; the temporal split answers the real operational question, “how will this detector behave tomorrow?”.</p>
+<p>The evaluation itself is event-based rather than row-based. The notebook’s function detects the <em>onset</em> of each alarm or accident:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> get_event_start_times(series):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co">    retourne la liste des temps de début d'événement</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    series <span class="op">=</span> series.astype(<span class="bu">int</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    starts <span class="op">=</span> (</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        (series <span class="op">==</span> <span class="dv">1</span>) <span class="op">&amp;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        (series.shift(<span class="dv">1</span>, fill_value<span class="op">=</span><span class="dv">0</span>) <span class="op">==</span> <span class="dv">0</span>)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> series.index[starts]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>A sequence of flags 0, 0, 1, 1, 1, 0 is one event starting at the third step, not three events; the <code>shift(1)</code> comparison keeps only the transitions from 0 to 1. Each predicted event is then matched against each true incident inside a <span class="math inline">\(\pm 15\)</span>-minute window. A worked timeline makes it concrete: if an accident is officially recorded at 08:12 and a model raises alarms at 08:14, 08:15 and 08:16, that burst collapses into one event at 08:14, which falls inside the window, so the incident counts as detected with a reporting delay of +2 minutes. A model that fires at 08:10 gets a delay of -2 minutes, and for road operations alerting two minutes early is worth as much as alerting on time, which is why the project reports mean delays that are slightly negative.</p>
+</section>
+<section id="what-the-numbers-said" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-numbers-said">What the numbers said</h2>
+<p>The contamination was fixed at 0.1, a deliberate choice: in road safety missing a real accident costs far more than a handful of false alarms, so the tolerance for outliers is set high on purpose. With that setting, the autoencoder detected <strong>77%</strong> of the accidents (23% missed) with a mean detection <strong>7.97 minutes before</strong> the official report; Isolation Forest detected only <strong>32%</strong> of incidents (mean delay -7.54 minutes); and the One-Class SVM failed to identify any anomaly at all.</p>
+<p>The report is candid about why each model landed where it did. The SVM’s failure is mainly a scale problem: the kernel version was too slow for the volume of data, the forced simplifications (linear kernel, <span class="math inline">\(\nu = 0.01\)</span>) left the separating hyperplane unable to capture the complexity of traffic dynamics, and the fence ended up inoperative. The autoencoder’s success matches the theory: the patterns that make an incident are non-linear spatio-temporal relations between lanes, exactly what a bottleneck learns to encode. The project closes honestly on its limits: hyperparameters were chosen heuristically rather than by grid search, and compute was modest, so deeper architectures and GPU training are the documented next step.</p>
+<p><a href="../projects/road-traffic-anomalies.html">← Back to the project</a></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      return note.innerHTML;
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    const typesetMath = (el) => {
+      if (window.MathJax) {
+        // MathJax Typeset
+        window.MathJax.typeset([el]);
+      } else if (window.katex) {
+        // KaTeX Render
+        var mathElements = el.getElementsByClassName("math");
+        var macros = [];
+        for (var i = 0; i < mathElements.length; i++) {
+          var texText = mathElements[i].firstChild;
+          if (mathElements[i].tagName == "SPAN") {
+            window.katex.render(texText.data, mathElements[i], {
+              displayMode: mathElements[i].classList.contains('display'),
+              throwOnError: false,
+              macros: macros,
+              fleqn: false
+            });
+          }
+        }
+      }
+    }
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        for (let i = 0; i < 2; i++) {
+          container.appendChild(note.children[i].cloneNode(true));
+        }
+        typesetMath(container);
+        return container.innerHTML
+      } else {
+        typesetMath(note);
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      typesetMath(note);
+      return note.innerHTML;
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Hatim Rakkal</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="https://quarto.org/">
+<p>Built with Quarto</p>
+</a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
